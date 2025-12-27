@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extracted Text - PDF Insight</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0a0b1e 0%, #02030a 100%);
+            --glass-bg: rgba(20, 20, 40, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #4facfe;
+            --accent-secondary: #00f2fe;
+            --card-radius: 24px;
+        }
+
+        /* Light Theme Palette */
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent-primary: #3182ce;
+            --accent-secondary: #63b3ed;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .content-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .page-block {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 25px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-text {
+            padding: 25px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #d1d5db;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        mark {
+            background-color: rgba(79, 172, 254, 0.3);
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+            border-bottom: 2px solid var(--accent-primary);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                margin-bottom: 30px;
+            }
+
+            .back-btn {
+                position: static;
+                transform: none;
+                display: inline-flex;
+                margin-bottom: 20px;
+            }
+
+            .back-btn:hover {
+                transform: scale(1.05);
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .content-card {
+                padding: 20px;
+            }
+
+            .page-text {
+                padding: 15px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Analysis</a>
+            <h1>Extracted Text</h1>
+            <p class="subtitle">Full raw content from your document</p>
+        </div>
+
+        <div class="content-card">
+            <div id="textResults"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme Init
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+            }
+
+            const container = document.getElementById('textResults');
+            const storedData = localStorage.getItem('extractedPages');
+            const storedKeywords = localStorage.getItem('extractedKeywords'); // Keeping logic just in case
+
+            let keywords = [];
+            if (storedKeywords) {
+                try {
+                    keywords = JSON.parse(storedKeywords);
+                } catch (e) { console.error("Error parsing keywords:", e); }
+            }
+
+            if (storedData) {
+                try {
+                    const pages = JSON.parse(storedData);
+                    if (pages && pages.length > 0) {
+                        container.innerHTML = pages.map(page => {
+                            let highlightedText = page.text;
+                            // Basic escaping for HTML display
+                            highlightedText = highlightedText.replace(/&/g, "&amp;")
+                                .replace(/</g, "&lt;")
+                                .replace(/>/g, "&gt;");
+
+                            // Apply highlighting if keywords exist
+                            if (keywords.length > 0) {
+                                keywords.forEach(keyword => {
+                                    if (keyword && keyword.length > 2) {
+                                        const regex = new RegExp(`(${escapeRegExp(keyword)})`, 'gi');
+                                        highlightedText = highlightedText.replace(regex, '<mark>$1</mark>');
+                                    }
+                                });
+                            }
+
+                            return `
+                            <div class="page-block">
+                                <div class="page-header">
+                                    <span><i class="fa-regular fa-file-lines"></i> Page ${page.page}</span>
+                                </div>
+                                <div class="page-text">${highlightedText}</div>
+                            </div>
+                        `}).join('');
+                    } else {
+                        container.innerHTML = '<div class="no-data"><i class="fa-solid fa-triangle-exclamation"></i> No text content found.</div>';
+                    }
+                } catch (e) {
+                    console.error("Error parsing extracted text:", e);
+                    container.innerHTML = '<div class="no-data">Error loading text data.</div>';
+                }
+            } else {
+                container.innerHTML = '<div class="no-data">No extracted text found. Please ensure you have processed a document.</div>';
+            }
+        });
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+    </script>
+</body>
+
+</html>

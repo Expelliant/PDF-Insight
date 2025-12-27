@@ -1,0 +1,9 @@
+flask
+flask-cors
+pymupdf
+pdf2image
+pytesseract
+werkzeug
+google-generativeai
+python-dotenv
+gTTS
