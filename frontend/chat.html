@@ -8,34 +8,35 @@
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         :root {
-            /* Copied from index.html for consistency */
-            --bg-gradient: radial-gradient(circle at 50% 50%, #0a0b1e 0%, #02030a 100%);
-            --glass-bg: rgba(20, 20, 40, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --bg-base: #000000;
+            --bg-mid: #0a0a0a;
+            --bg-surface1: rgba(255, 255, 255, 0.05);
+            --bg-surface2: rgba(255, 255, 255, 0.1);
+            --accent-primary: #ffffff;
+            --accent-secondary: #f0f0f0;
             --text-primary: #ffffff;
-            --text-secondary: #b0b0b0;
-            --accent-primary: #4facfe;
-            --accent-secondary: #00f2fe;
-            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            --card-radius: 24px;
+            --text-secondary: #cccccc;
+            --text-muted: #666666;
+            --border: rgba(255, 255, 255, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         [data-theme="light"] {
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.85);
-            --glass-border: rgba(0, 0, 0, 0.05);
-            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-            --text-primary: #1a202c;
-            --text-secondary: #4a5568;
-            --accent-primary: #3182ce;
-            --accent-secondary: #63b3ed;
-            --accent-gradient: linear-gradient(135deg, #3182ce 0%, #63b3ed 100%);
+            --bg-base: #ffffff;
+            --bg-mid: #fcfcfc;
+            --bg-surface1: rgba(0, 0, 0, 0.03);
+            --bg-surface2: rgba(0, 0, 0, 0.06);
+            --accent-primary: #000000;
+            --accent-secondary: #1a1a1a;
+            --text-primary: #0a0a0a;
+            --text-secondary: #444444;
+            --text-muted: #888888;
+            --border: rgba(0, 0, 0, 0.12);
         }
 
         * {
@@ -46,72 +47,128 @@
         }
 
         body {
-            background: var(--bg-gradient);
+            background: var(--bg-base);
             height: 100vh;
             color: var(--text-primary);
             display: flex;
             flex-direction: column;
             overflow: hidden;
-        }
-
-        .chat-container {
-            flex: 1;
-            max-width: 1000px;
-            margin: 20px auto;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--card-radius);
-            box-shadow: var(--glass-shadow);
-            backdrop-filter: blur(20px);
-            overflow: hidden;
             position: relative;
         }
 
-        .header {
-            padding: 20px 30px;
-            background: rgba(255, 255, 255, 0.05);
-            border-bottom: 1px solid var(--glass-border);
+        /* Subtle radial background glow */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .layout-container {
+            flex: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 32px 24px;
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .header-badge {
+            display: inline-flex;
             align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 99px;
+            width: fit-content;
+        }
+
+        .chat-title {
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
         }
 
         .back-btn {
             background: transparent;
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border);
             color: var(--text-primary);
-            padding: 8px 20px;
-            border-radius: 50px;
+            padding: 10px 20px;
+            border-radius: 4px;
             cursor: pointer;
             text-decoration: none;
-            transition: all 0.3s;
+            transition: var(--transition);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .back-btn:hover {
             background: var(--accent-primary);
             border-color: var(--accent-primary);
-            color: white;
+            color: var(--bg-base);
         }
 
         .messages-area {
             flex: 1;
-            padding: 30px;
+            padding: 40px 24px;
             overflow-y: auto;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 32px;
+            min-height: 0;
         }
 
         .message-row {
             display: flex;
-            gap: 15px;
-            max-width: 80%;
+            gap: 20px;
+            max-width: 85%;
+            animation: fadeUp 0.4s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .message-row.user {
@@ -124,107 +181,102 @@
         }
 
         .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1rem;
             flex-shrink: 0;
+            border: 1px solid var(--border);
         }
 
         .user .avatar {
-            background: var(--accent-gradient);
-            color: white;
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            border-color: var(--accent-primary);
         }
 
         .ai .avatar {
-            background: rgba(255, 255, 255, 0.1);
+            background: transparent;
             color: var(--text-primary);
         }
 
         .bubble {
-            padding: 15px 20px;
-            border-radius: 18px;
-            line-height: 1.6;
-            font-size: 1rem;
+            padding: 16px 20px;
+            border-radius: 4px;
+            line-height: 1.7;
+            font-size: 0.97rem;
             position: relative;
         }
 
+        .bubble strong { font-weight: 700; }
+        .bubble em { font-style: italic; }
+        .bubble ul, .bubble ol { padding-left: 20px; margin: 6px 0; }
+        .bubble li { margin-bottom: 4px; }
+        .bubble br + br { display: block; content: ''; margin-top: 4px; }
+
         .user .bubble {
-            background: var(--accent-gradient);
-            color: white;
-            border-bottom-right-radius: 4px;
+            background: var(--bg-surface1);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
         }
 
         .ai .bubble {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
+            background: transparent;
+            border: 1.5px solid var(--border);
             color: var(--text-primary);
-            border-bottom-left-radius: 4px;
+        }
+
+        .input-outer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-base);
         }
 
         .input-area {
-            padding: 20px 30px;
-            background: rgba(0, 0, 0, 0.1);
-            border-top: 1px solid var(--glass-border);
             display: flex;
-            gap: 15px;
+            gap: 12px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
         }
 
         .chat-input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            padding: 15px 25px;
-            border-radius: 50px;
+            background: transparent;
+            border: 1.5px solid var(--border);
+            padding: 16px 24px;
+            border-radius: 4px;
             color: var(--text-primary);
             outline: none;
             font-size: 1rem;
-            transition: all 0.3s;
+            transition: var(--transition);
         }
 
         .chat-input:focus {
             border-color: var(--accent-primary);
-            background: rgba(255, 255, 255, 0.08);
         }
 
         .send-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--accent-gradient);
-            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 4px;
+            background: var(--accent-primary);
+            color: var(--bg-base);
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.2rem;
-            transition: transform 0.2s;
+            transition: var(--transition);
         }
 
         .send-btn:hover {
-            transform: scale(1.1);
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            filter: brightness(0.9);
+            transform: translateY(-2px);
         }
 
         /* Typing Indicator */
@@ -262,30 +314,51 @@
             }
 
             50% {
-                transform: translateY(-3px);
+                transform: translateY(-4px);
             }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
         }
     </style>
 </head>
 
 <body>
 
-    <div class="chat-container">
-        <div class="header">
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <h2 style="font-size: 1.5rem;"><i class="fa-solid fa-comments"></i> Chat with PDF</h2>
+    <div class="layout-container">
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="header-badge"><i class="fa-solid fa-sparkles"></i> Context Loaded</div>
+                <h1 class="chat-title" id="chatTitle">Deep Discussion</h1>
             </div>
-            <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Analysis</a>
+            <a href="/app" class="back-btn" id="backBtn"><i class="fa-solid fa-arrow-left"></i> Back to Analysis</a>
         </div>
 
         <div class="messages-area" id="messagesArea">
             <!-- Messages injected here -->
         </div>
 
-        <div class="input-area">
-            <input type="text" id="chatInput" class="chat-input" placeholder="Ask a question about your document..."
-                onkeypress="handleKeyPress(event)">
-            <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        <div class="input-outer">
+            <div class="input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Ask a question about the document..."
+                    onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
         </div>
     </div>
 
@@ -293,31 +366,76 @@
         const API_URL = 'http://localhost:5000';
         let contextText = "";
         let chatHistory = [];
+        let analysisId = null;
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             // Theme Init
-            if (localStorage.getItem('theme') === 'light') {
-                document.body.setAttribute('data-theme', 'light');
-            }
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') document.body.setAttribute('data-theme', 'light');
 
-            // Restore Context
-            contextText = localStorage.getItem('fullText');
-            if (!contextText) {
-                appendMessage("No document context found. Please upload a PDF first.", 'ai');
+            // Get Analysis ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            analysisId = urlParams.get('id');
+
+            if (!analysisId) {
+                appendMessage("No analysis context specified. Please go back and select a PDF.", 'ai');
                 return;
             }
 
-            // Restore History
-            const storedHistory = localStorage.getItem('chatHistory');
-            if (storedHistory) {
-                chatHistory = JSON.parse(storedHistory);
-                chatHistory.forEach(msg => appendMessage(msg.text, msg.type));
-            } else {
-                appendMessage("Hi! I'm ready to discuss your document.", 'ai');
-            }
-
-            scrollToBottom();
+            // Fetch Analysis Context
+            await fetchContext(analysisId);
         });
+
+        async function fetchContext(id) {
+            const token = localStorage.getItem('token');
+            if (!token) { window.location.href = '/'; return; }
+
+            const loadingId = showLoading();
+            try {
+                const response = await fetch(`${API_URL}/analysis/${id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error("Could not load analysis context");
+
+                const data = await response.json();
+                removeLoading(loadingId);
+
+                if (data.filename) document.getElementById('chatTitle').textContent = data.filename;
+
+                // Load history, deduplicating any consecutive identical entries
+                // (caused by the prior double-save bug in older sessions)
+                const rawHistory = data.chat_history || [];
+                const dedupedHistory = rawHistory.filter((msg, i) => {
+                    if (i === 0) return true;
+                    const prev = rawHistory[i - 1];
+                    return !(msg.text === prev.text && msg.type === prev.type);
+                });
+
+                chatHistory = dedupedHistory;
+                const messagesArea = document.getElementById('messagesArea');
+                messagesArea.innerHTML = '';
+
+                if (chatHistory.length === 0) {
+                    appendMessage("Hi! I've loaded the context for this document. What would you like to know?", 'ai', false);
+                } else {
+                    chatHistory.forEach(msg => {
+                        appendMessage(msg.text, msg.type, false);  // render only, don't re-push to chatHistory
+                    });
+                }
+
+                // Since this version of the app doesn't store full_text in DB to save space,
+                // we'll rely on the prompt's knowledge of the analysis_html or similar if needed.
+                // HOWEVER, the /chat endpoint needs the 'context' field. 
+                // To support this, we should ideally have the text. 
+                // If text isn't in DB, we'll try to find it in localStorage (if it was just analyzed)
+                contextText = localStorage.getItem('fullText') || "";
+
+            } catch (error) {
+                removeLoading(loadingId);
+                appendMessage("Error loading document: " + error.message, 'ai');
+            }
+        }
 
         function handleKeyPress(e) {
             if (e.key === 'Enter') sendMessage();
@@ -328,8 +446,7 @@
             const text = input.value.trim();
             if (!text) return;
 
-            appendMessage(text, 'user');
-            saveToHistory(text, 'user');
+            appendMessage(text, 'user');  // internally saves to chatHistory (save=true)
             input.value = '';
 
             const loadingId = showLoading();
@@ -341,7 +458,8 @@
                     body: JSON.stringify({
                         context: contextText,
                         question: text,
-                        history: chatHistory
+                        history: chatHistory,
+                        analysis_id: analysisId
                     })
                 });
 
@@ -351,8 +469,10 @@
                 if (data.error) {
                     appendMessage('Error: ' + data.error, 'ai');
                 } else {
-                    appendMessage(data.answer, 'ai');
-                    saveToHistory(data.answer, 'ai');
+                    appendMessage(data.answer, 'ai');  // internally saves to chatHistory (save=true)
+
+                    // Save updated history to backend
+                    saveChatToBackend();
                 }
 
             } catch (error) {
@@ -361,24 +481,57 @@
             }
         }
 
-        function appendMessage(text, type) {
+        async function saveChatToBackend() {
+            if (!analysisId) return;
+            const token = localStorage.getItem('token');
+            try {
+                await fetch(`${API_URL}/analysis/${analysisId}/chat-history`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ history: chatHistory })
+                });
+            } catch (e) { console.error('Failed to save chat history', e); }
+        }
+
+        function renderMarkdown(text) {
+            let t = text
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/__(.+?)__/g, '<strong>$1</strong>')
+                .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:3px;font-family:monospace;font-size:0.85em;">$1</code>')
+                .replace(/^### (.+)$/gm, '<p style="font-weight:700;font-size:0.95em;margin:10px 0 4px;">$1</p>')
+                .replace(/^## (.+)$/gm,  '<p style="font-weight:700;font-size:1em;margin:12px 0 4px;">$1</p>')
+                .replace(/^# (.+)$/gm,   '<p style="font-weight:800;font-size:1.05em;margin:14px 0 4px;">$1</p>')
+                .replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
+                .replace(/^\d+\. (.+)$/gm, '<li style="list-style-type:decimal;">$1</li>')
+                .replace(/(<li>(?:.*?)<\/li>\n?)+/gs, m => `<ul style="padding-left:18px;margin:6px 0;">${m}</ul>`)
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>');
+            return t;
+        }
+
+        function appendMessage(text, type, save = true) {
             const container = document.getElementById('messagesArea');
             const row = document.createElement('div');
             row.className = `message-row ${type}`;
 
-            const iconClass = type === 'user' ? 'fa-regular fa-user' : 'fa-solid fa-robot';
+            const iconClass = type === 'user' ? 'fa-regular fa-user' : 'fa-solid fa-sparkles';
+            const rendered = type === 'ai' ? renderMarkdown(text) : text;
 
             row.innerHTML = `
                 <div class="avatar"><i class="${iconClass}"></i></div>
-                <div class="bubble">${text}</div>
+                <div class="bubble">${rendered}</div>
             `;
             container.appendChild(row);
             scrollToBottom();
+            if (save) saveToHistory(text, type);
         }
 
         function saveToHistory(text, type) {
             chatHistory.push({ text, type });
-            localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
         }
 
         function showLoading() {
@@ -388,7 +541,7 @@
             row.id = id;
             row.className = 'message-row ai';
             row.innerHTML = `
-                 <div class="avatar"><i class="fa-solid fa-robot"></i></div>
+                 <div class="avatar"><i class="fa-solid fa-sparkles"></i></div>
                  <div class="bubble">
                     <div class="typing-indicator">
                         <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>

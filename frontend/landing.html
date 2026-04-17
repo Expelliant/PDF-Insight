@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Insight AI — Unlock Knowledge from Documents</title>
+    <meta name="description"
+        content="AI-powered PDF analysis. Extract insights, generate summaries, and chat with your documents instantly.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-base: #000000;
+            --bg-mid: #0a0a0a;
+            --accent: #ffffff;
+            --accent-soft: #f0f0f0;
+            --accent-glow: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --border: rgba(255, 255, 255, 0.15);
+            --glass-bg: rgba(10, 10, 12, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: rgba(0, 0, 0, 0.4);
+            --invert-bg: #ffffff;
+            --invert-text: #000000;
+            --stripe-bg: #ffffff;
+            --stripe-text: #000000;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #ffffff;
+            --bg-mid: #f5f5f5;
+            --accent: #000000;
+            --accent-soft: #000000;
+            --accent-glow: rgba(0, 0, 0, 0.1);
+            --text-primary: #000000;
+            --text-secondary: #000000;
+            --border: #000000;
+            --surface: rgba(0, 0, 0, 0.04);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-shadow: rgba(0, 0, 0, 0.08);
+            --invert-bg: #000000;
+            --invert-text: #ffffff;
+            --stripe-bg: #000000;
+            --stripe-text: #ffffff;
+        }
+
+        [data-theme="light"] body::before {
+            background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0, 0, 0, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(0, 0, 0, 0.03) 0%, transparent 60%);
+        }
+
+        .theme-toggle-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Nav ── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 60px;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        nav.scrolled {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border-color: var(--glass-border);
+            box-shadow: 0 4px 30px var(--glass-shadow);
+        }
+
+        .nav-logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        /* logged-in nav chip */
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--bg-base);
+            flex-shrink: 0;
+        }
+
+        .nav-username {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .nav-logout {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-secondary);
+            padding: 7px 14px;
+            border-radius: 99px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-logout:hover {
+            border-color: #f87171;
+            color: #f87171;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 99px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg-base);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--accent-soft);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 99px;
+            margin-bottom: 32px;
+            animation: fadeUp 0.6s ease-out both;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-soft) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+            animation: fadeUp 0.6s 0.1s ease-out both;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            max-width: 580px;
+            line-height: 1.7;
+            margin-bottom: 44px;
+            animation: fadeUp 0.6s 0.2s ease-out both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeUp 0.6s 0.3s ease-out both;
+        }
+
+        /* Speed lines wrapper */
+        .hero-h1-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 24px;
+            animation: fadeUp 0.6s 0.1s ease-out both;
+        }
+
+        .hero-h1-wrap h1 {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 0;  /* margin now on the wrapper */
+            animation: none;   /* parent handles the fadeUp */
+        }
+
+        #speedLinesCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-actions .btn-primary {
+            padding: 14px 36px;
+            font-size: 1rem;
+        }
+
+        .hero-actions .btn-ghost {
+            padding: 14px 36px;
+            font-size: 1rem;
+        }
+
+        /* ── Feature showcase ── */
+        .feature-showcase {
+            margin-top: 72px;
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeUp 0.7s 0.4s ease-out both;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .showcase-panel {
+            background: var(--glass-bg);
+            border: 1.5px solid var(--accent);
+            border-radius: 18px;
+            padding: 22px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px var(--glass-shadow);
+            text-align: left;
+        }
+
+        .showcase-panel.wide {
+            grid-column: span 2;
+        }
+
+        .sp-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Upload panel */
+        .sp-upload-zone {
+            border: 2px dashed var(--accent);
+            opacity: 0.8;
+        }
+
+        .sp-upload-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--accent-soft);
+            margin: 0 auto 10px;
+        }
+
+        .sp-upload-zone p {
+            font-size: 0.8rem;
+            color: rgba(120, 130, 170, 0.9);
+            margin: 0;
+        }
+
+        /* Stats grid */
+        .sp-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .sp-stat {
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .sp-stat .v {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .sp-stat .l {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Chat panel */
+        .sp-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sp-bubble {
+            padding: 9px 13px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .sp-bubble.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 12px 12px 2px 12px;
+        }
+
+        .sp-bubble.ai {
+            align-self: flex-start;
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            color: var(--text-primary);
+            border-radius: 12px 12px 12px 2px;
+        }
+
+        /* Analysis snippets */
+        .sp-analysis-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .sp-acard {
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            border-radius: 9px;
+            padding: 9px 12px;
+        }
+
+        .sp-acard-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--accent-soft);
+            margin-bottom: 5px;
+        }
+
+        .sp-acard-line {
+            height: 6px;
+            border-radius: 99px;
+            background: var(--surface);
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .sp-acard-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: var(--accent-soft);
+        }
+
+        /* chart bars */
+        .sp-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 5px;
+            height: 70px;
+        }
+
+        .sp-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sp-bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            background: var(--accent-soft);
+            min-height: 4px;
+        }
+
+        .sp-bar-lbl {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        /* flashcard */
+        .sp-flashcard {
+            background: var(--surface);
+            border: 1.5px solid var(--accent);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+        }
+
+        .sp-fc-q {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-soft);
+            margin-bottom: 5px;
+        }
+
+        .sp-fc-a {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .showcase-more {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-style: italic;
+            opacity: 0.8;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── Sophisticated user dropdown ── */
+        .user-chip-wrap {
+            position: relative;
+        }
+
+        .user-chip-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 14px 5px 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .user-chip-btn:hover {
+            border-color: var(--accent);
+            background: var(--surface);
+            filter: brightness(1.2);
+        }
+
+        .user-chip-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-chip-caret {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            transition: transform 0.2s;
+        }
+
+        .user-chip-wrap.open .user-chip-caret {
+            transform: rotate(180deg);
+        }
+
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 200px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 6px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px var(--glass-shadow);
+            z-index: 200;
+        }
+
+        .user-chip-wrap.open .user-dropdown {
+            display: block;
+        }
+
+        .dropdown-header {
+            padding: 10px 12px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 4px;
+        }
+
+        .dropdown-header .dh-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .dropdown-header .dh-label {
+            font-size: 0.73rem;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--accent-soft);
+            font-size: 0.8rem;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .dropdown-item.danger {
+            color: #f87171;
+        }
+
+        .dropdown-item.danger i {
+            color: #f87171;
+        }
+
+        .dropdown-item.danger:hover {
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.07);
+            margin: 4px 0;
+        }
+
+        @media (max-width: 640px) {
+            .feature-showcase {
+                grid-template-columns: 1fr;
+            }
+
+            .showcase-panel.wide {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 860px) and (min-width: 641px) {
+            .feature-showcase {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .hero-card {
+            background: rgba(20, 20, 22, 0.7);
+            border: 1px solid rgba(91, 112, 248, 0.2);
+            border-radius: 20px;
+            padding: 28px 32px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(91, 112, 248, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .hero-card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e8eaed, #c2ccd8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .hero-card-text {
+            text-align: left;
+        }
+
+        .hero-card-text h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .hero-card-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-card-bar {
+            margin-top: 16px;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .hero-card-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #e8eaed, #c2ccd8);
+            animation: barFill 2.5s ease-out 1s both;
+        }
+
+        /* ── Stats strip ── */
+        .stats-strip {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            flex-wrap: wrap;
+            padding: 48px 24px;
+            background: var(--stripe-bg);
+            border-top: 2px solid var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .num {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: var(--stripe-text);
+        }
+
+        .stat-item .lbl {
+            font-size: 0.85rem;
+            color: var(--stripe-text);
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        /* ── Features ── */
+        .features {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 100px 24px;
+        }
+
+        .section-label {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-label span {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(91, 112, 248, 0.2);
+            color: var(--accent-soft);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 5px 16px;
+            border-radius: 99px;
+            margin-bottom: 16px;
+        }
+
+        .section-label h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .section-label h2 em {
+            font-style: normal;
+            color: var(--accent-soft);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 28px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(91, 112, 248, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(91, 112, 248, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--accent-soft);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        /* ── CTA section ── */
+        .cta-section {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 100px 24px;
+            background: var(--stripe-bg);
+            color: var(--stripe-text);
+            border-top: 2px solid var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .cta-section h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 18px;
+        }
+
+        .cta-section p {
+            color: var(--stripe-text);
+            opacity: 0.8;
+            font-size: 1.05rem;
+            max-width: 500px;
+            margin: 0 auto 40px;
+        }
+
+        /* ── Footer ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 28px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes barFill {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 72%;
+            }
+        }
+
+        @media (max-width: 640px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            .stats-strip {
+                gap: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Nav -->
+    <nav id="navbar">
+        <div class="nav-logo"><i class="fa-solid fa-file-lines"></i> PDF Insight</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <button class="theme-toggle-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+            <!-- Logged-OUT actions -->
+            <div class="nav-actions" id="navGuest">
+                <a href="/auth?mode=login" class="btn btn-ghost">Log In</a>
+                <a href="/auth?mode=signup" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Get Started</a>
+            </div>
+            <!-- Logged-IN: sophisticated dropdown chip -->
+            <div class="user-chip-wrap" id="navLoggedIn" style="display:none;">
+                <button class="user-chip-btn" onclick="toggleUserMenu(this.parentElement)">
+                    <div class="nav-avatar" id="navAvatar">?</div>
+                    <span class="user-chip-name" id="navUsername"></span>
+                    <i class="fa-solid fa-chevron-down user-chip-caret"></i>
+                </button>
+                <div class="user-dropdown">
+                    <div class="dropdown-header">
+                        <div class="dh-name" id="dropUsername"></div>
+                        <div class="dh-label">Signed in</div>
+                    </div>
+                    <a href="/app" class="dropdown-item"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item danger" onclick="doLogout()"><i
+                            class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> AI-Powered Document Intelligence</div>
+        <!-- Speed-lines perspective animation around hero h1 -->
+        <div class="hero-h1-wrap" id="heroH1Wrap">
+            <canvas id="speedLinesCanvas"></canvas>
+            <h1>Unlock Every<br>Insight in Your PDF</h1>
+        </div>
+        <p>Upload any PDF and get instant AI analysis, smart summaries, interactive chat, and more — all personalized to
+            you.</p>
+        <!-- Guest CTAs -->
+        <div class="hero-actions" id="heroGuest">
+            <a href="/auth?mode=signup" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Create Free
+                Account</a>
+            <a href="/auth?mode=login" class="btn btn-ghost"><i class="fa-solid fa-arrow-right-to-bracket"></i> Log
+                In</a>
+        </div>
+        <!-- Logged-in CTA (hidden until JS checks token) -->
+        <div id="heroLoggedIn" style="display:none; animation: fadeUp 0.6s 0.3s ease-out both;">
+            <a href="/app" class="btn btn-primary" style="font-size:1.05rem;padding:14px 40px;">
+                <i class="fa-solid fa-table-columns"></i> Go to Your Dashboard
+            </a>
+        </div>
+
+        <!-- Feature Showcase -->
+        <div class="feature-showcase">
+
+            <!-- Upload panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Extract</div>
+                <div class="sp-upload-zone">
+                    <div class="sp-upload-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <p><strong style="color:#f0f1f3;">Drop your PDF here</strong><br>or click to browse</p>
+                </div>
+            </div>
+
+            <!-- Stats panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-chart-bar"></i> Document Stats</div>
+                <div class="sp-stats">
+                    <div class="sp-stat">
+                        <div class="v">48</div>
+                        <div class="l">Pages</div>
+                    </div>
+                    <div class="sp-stat">
+                        <div class="v">12K</div>
+                        <div class="l">Words</div>
+                    </div>
+                    <div class="sp-stat">
+                        <div class="v">B2</div>
+                        <div class="l">Reading Level</div>
+                    </div>
+                    <div class="sp-stat">
+                        <div class="v">Formal</div>
+                        <div class="l">Tone</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI analysis panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-brain"></i> AI Analysis</div>
+                <div class="sp-analysis-cards">
+                    <div class="sp-acard">
+                        <div class="sp-acard-title">Summary</div>
+                        <div class="sp-acard-line">
+                            <div class="sp-acard-fill" style="width:85%"></div>
+                        </div>
+                        <div class="sp-acard-line">
+                            <div class="sp-acard-fill" style="width:60%"></div>
+                        </div>
+                    </div>
+                    <div class="sp-acard">
+                        <div class="sp-acard-title">Key Findings</div>
+                        <div class="sp-acard-line">
+                            <div class="sp-acard-fill" style="width:92%"></div>
+                        </div>
+                        <div class="sp-acard-line">
+                            <div class="sp-acard-fill" style="width:70%"></div>
+                        </div>
+                    </div>
+                    <div class="sp-acard">
+                        <div class="sp-acard-title">Sentiment</div>
+                        <div class="sp-acard-line">
+                            <div class="sp-acard-fill" style="width:50%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-message"></i> Chat with PDF</div>
+                <div class="sp-chat">
+                    <div class="sp-bubble user">What is the main conclusion?</div>
+                    <div class="sp-bubble ai">The document concludes that revenue grew 23% YoY, driven by product
+                        expansion in Q3…</div>
+                    <div class="sp-bubble user">Any risks mentioned?</div>
+                    <div class="sp-bubble ai">Three key risks are highlighted: supply chain, regulatory changes, and FX…
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complexity Chart panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-chart-line"></i> Complexity Chart</div>
+                <div class="sp-bars">
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:35%"></div>
+                        <div class="sp-bar-lbl">P1</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:55%"></div>
+                        <div class="sp-bar-lbl">P2</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:80%"></div>
+                        <div class="sp-bar-lbl">P3</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:60%"></div>
+                        <div class="sp-bar-lbl">P4</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:90%"></div>
+                        <div class="sp-bar-lbl">P5</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:45%"></div>
+                        <div class="sp-bar-lbl">P6</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:70%"></div>
+                        <div class="sp-bar-lbl">P7</div>
+                    </div>
+                    <div class="sp-bar-col">
+                        <div class="sp-bar" style="height:50%"></div>
+                        <div class="sp-bar-lbl">P8</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcards panel -->
+            <div class="showcase-panel">
+                <div class="sp-label"><i class="fa-solid fa-clone"></i> Flashcards</div>
+                <div class="sp-flashcard">
+                    <div class="sp-fc-q">Q: What does amortization mean?</div>
+                    <div class="sp-fc-a">Gradual repayment of debt over time through scheduled principal + interest
+                        payments.</div>
+                </div>
+                <div class="sp-flashcard" style="margin-bottom:0;">
+                    <div class="sp-fc-q">Q: Define EBITDA</div>
+                    <div class="sp-fc-a">Earnings Before Interest, Taxes, Depreciation &amp; Amortization — a
+                        profitability metric.</div>
+                </div>
+            </div>
+
+            <div class="showcase-more">And much more...</div>
+
+        </div>
+    </section>
+
+    <!-- Stats Strip -->
+    <div class="stats-strip">
+        <div class="stat-item">
+            <div class="num">5+</div>
+            <div class="lbl">AI Analysis Types</div>
+        </div>
+        <div class="stat-item">
+            <div class="num">100K+</div>
+            <div class="lbl">Token Context Window</div>
+        </div>
+        <div class="stat-item">
+            <div class="num">5</div>
+            <div class="lbl">Analyses Saved per User</div>
+        </div>
+        <div class="stat-item">
+            <div class="num">∞</div>
+            <div class="lbl">Questions You Can Ask</div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="section-label">
+            <span>Features</span>
+            <h2>Everything you need to<br><em>understand</em> any document</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+                <h3>AI Analysis</h3>
+                <p>Get bullet-point summaries, main features, key values, reading level, and sentiment — all in seconds.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-message"></i></div>
+                <h3>Chat with Your PDF</h3>
+                <p>Ask any question about your document. The AI reads the full text and responds with precise answers.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <h3>Personal History</h3>
+                <p>Your last 5 analyses are saved to your account. Pick up exactly where you left off, any time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Complexity Graph</h3>
+                <p>Visualize reading complexity page-by-page with an interactive chart and AI-generated explanation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-circle-question"></i></div>
+                <h3>Auto-FAQ</h3>
+                <p>Automatically generates the most likely frequently asked questions with concise answers from your
+                    doc.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-clone"></i></div>
+                <h3>Flashcards</h3>
+                <p>Key terms and definitions extracted as interactive flashcards — perfect for studying or reviewing.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to read smarter?</h2>
+        <p>Create your free account and start analysing documents in under 30 seconds.</p>
+        <a href="/auth?mode=signup" class="btn btn-primary" style="font-size:1.05rem;padding:14px 40px;">
+            <i class="fa-solid fa-rocket"></i> Get Started Free
+        </a>
+    </section>
+
+    <footer>&copy; 2025 PDF Insight AI &mdash; Built with Gemini &amp; love.</footer>
+
+    <script>
+        // Theme
+        const savedTheme = localStorage.getItem('landing-theme') || 'dark';
+        if (savedTheme === 'light') applyTheme('light');
+
+        function applyTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = t === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            const next = current === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('landing-theme', next);
+            applyTheme(next);
+        }
+
+        const _token = localStorage.getItem('token');
+        const _uname = localStorage.getItem('username') || '';
+        if (_token && _uname) {
+            document.getElementById('navGuest').style.display = 'none';
+            document.getElementById('navLoggedIn').style.display = 'block';
+            document.getElementById('navUsername').textContent = _uname;
+            document.getElementById('navAvatar').textContent = _uname.charAt(0).toUpperCase();
+            const drop = document.getElementById('dropUsername');
+            if (drop) drop.textContent = _uname;
+            document.getElementById('heroGuest').style.display = 'none';
+            document.getElementById('heroLoggedIn').style.display = 'block';
+        }
+
+        function toggleUserMenu(wrap) { wrap.classList.toggle('open'); }
+
+        document.addEventListener('click', e => {
+            const wrap = document.getElementById('navLoggedIn');
+            if (wrap && !wrap.contains(e.target)) wrap.classList.remove('open');
+        });
+
+        function doLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.reload();
+        }
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+        });
+
+        // ── Speed-lines perspective animation ──
+        (function () {
+            const canvas = document.getElementById('speedLinesCanvas');
+            const wrap   = document.getElementById('heroH1Wrap');
+            const ctx    = canvas.getContext('2d');
+
+            const LINE_COUNT = 60;   // dense 360° starburst
+            const SPREAD     = 1.1;
+            const CYCLE      = 1200; // faster loop for high energy
+
+            let raf;
+
+            function resize() {
+                canvas.width  = wrap.offsetWidth;
+                canvas.height = wrap.offsetHeight;
+            }
+
+            function draw(ts) {
+                const W  = canvas.width;
+                const H  = canvas.height;
+                const cx = W / 2;
+                const cy = H / 2;
+                // Use the longer diagonal so lines truly reach the corners
+                const maxReach = Math.sqrt(cx * cx + cy * cy);
+
+                ctx.clearRect(0, 0, W, H);
+
+                const phase   = (ts % CYCLE) / CYCLE;
+                const isDark  = (document.documentElement.getAttribute('data-theme') || 'dark') !== 'light';
+                const lineRGB = isDark ? '255,255,255' : '0,0,0';
+
+                ctx.lineCap = 'butt';
+
+                for (let i = 0; i < LINE_COUNT; i++) {
+                    const t     = (phase + i / LINE_COUNT) % 1;
+                    const alpha = Math.sin(t * Math.PI) * 0.6;
+                    const angle = (2 * Math.PI * i) / LINE_COUNT;
+
+                    const reach = t * SPREAD * maxReach;
+                    if (reach < 1) continue;
+
+                    const ex = cx + Math.cos(angle) * reach;
+                    const ey = cy + Math.sin(angle) * reach;
+                    const lw = 0.5 + t * 1.2;
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(ex, ey);
+                    ctx.strokeStyle = `rgba(${lineRGB},${alpha})`;
+                    ctx.lineWidth   = lw;
+                    ctx.stroke();
+                }
+
+
+                raf = requestAnimationFrame(draw);
+            }
+
+            function start() {
+                resize();
+                if (raf) cancelAnimationFrame(raf);
+                raf = requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            setTimeout(start, 200);
+        })();
+    </script>
+
+</body>
+
+</html>

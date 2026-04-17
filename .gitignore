@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+backend/.env
+audio_cache/
+backend/audio_cache/
+*.mp3
+*.log
+backend.log
+error_log.txt
+models_debug.txt
+*.db
+backend/*.db
+backend/pdfinsight.db

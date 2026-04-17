@@ -4,278 +4,543 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Extracted Text - PDF Insight</title>
-
-    <!-- Fonts & Icons -->
+    <title>Full Extract — PDF Insight</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        :root {
-            --bg-gradient: radial-gradient(circle at 50% 50%, #0a0b1e 0%, #02030a 100%);
-            --glass-bg: rgba(20, 20, 40, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            --text-primary: #ffffff;
-            --text-secondary: #b0b0b0;
-            --accent-primary: #4facfe;
-            --accent-secondary: #00f2fe;
-            --card-radius: 24px;
-        }
-
-        /* Light Theme Palette */
-        [data-theme="light"] {
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.4);
-            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-            --text-primary: #1a202c;
-            --text-secondary: #4a5568;
-            --accent-primary: #3182ce;
-            --accent-secondary: #63b3ed;
-        }
-
-        * {
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-base: #000000;
+            --bg-surface1: rgba(255, 255, 255, 0.04);
+            --bg-surface2: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(10, 10, 12, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #ffffff;
+            --accent-glow: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --text-muted: #666666;
+            --border: rgba(255, 255, 255, 0.15);
+            --border-hover: rgba(255, 255, 255, 0.35);
+            --success: #34d399;
+            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #ffffff;
+            --bg-surface1: rgba(0, 0, 0, 0.04);
+            --bg-surface2: rgba(0, 0, 0, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --accent-primary: #000000;
+            --accent-glow: rgba(0, 0, 0, 0.1);
+            --text-primary: #000000;
+            --text-secondary: #444444;
+            --text-muted: #888888;
+            --border: rgba(0, 0, 0, 0.12);
+            --border-hover: rgba(0, 0, 0, 0.35);
+        }
+
+        html, body {
+            height: 100%;
         }
 
         body {
             font-family: 'Outfit', sans-serif;
-            background: var(--bg-gradient);
-            min-height: 100vh;
+            background: var(--bg-base);
             color: var(--text-primary);
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 50px;
+            min-height: 100vh;
             position: relative;
         }
 
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        [data-theme="light"] body::before {
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0, 0, 0, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(0, 0, 0, 0.03) 0%, transparent 60%);
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 28px 80px;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 48px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 99px;
+            width: fit-content;
+        }
+
+        .page-title {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .page-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
         .back-btn {
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            border: 1px solid var(--glass-border);
-            padding: 10px 20px;
-            border-radius: 50px;
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text-primary);
+            padding: 9px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
             text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            border-color: var(--accent-primary);
+        }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .back-btn:hover {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
-            transform: translateY(-50%) scale(1.05);
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
-        }
-
-        p.subtitle {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-        }
-
-        .content-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--card-radius);
-            padding: 40px;
-            box-shadow: var(--glass-shadow);
-        }
-
-        .page-block {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 16px;
-            margin-bottom: 30px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .page-header {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px 25px;
+        .page-count-badge {
+            font-size: 0.78rem;
             font-weight: 600;
-            color: var(--accent-primary);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .page-text {
-            padding: 25px;
-            font-family: 'Consolas', 'Monaco', monospace;
-            white-space: pre-wrap;
-            font-size: 0.95rem;
-            line-height: 1.7;
-            color: #d1d5db;
-        }
-
-        .no-data {
-            text-align: center;
-            padding: 60px;
             color: var(--text-secondary);
-            font-size: 1.2rem;
+            border: 1px solid var(--border);
+            padding: 5px 14px;
+            border-radius: 99px;
+        }
+
+        .copy-all-btn {
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 7px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: var(--transition);
+        }
+
+        .copy-all-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            background: var(--bg-surface1);
+        }
+
+        .copy-all-btn.copied {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        /* ── Search ── */
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            padding: 8px 16px 8px 38px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            width: 220px;
+            transition: var(--transition);
+        }
+
+        .search-input::placeholder { color: var(--text-muted); }
+        .search-input:focus { border-color: var(--accent-primary); }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        /* ── Page Blocks ── */
+        .page-block {
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .page-block:hover {
+            border-color: var(--border-hover);
+        }
+
+        .page-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-surface1);
+        }
+
+        .page-block-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .page-block-title i {
+            color: var(--text-primary);
+        }
+
+        .page-method-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            padding: 3px 10px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .page-method-badge.ocr {
+            border-color: rgba(52, 211, 153, 0.4);
+            color: var(--success);
+        }
+
+        .copy-page-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .copy-page-btn:hover { color: var(--text-primary); }
+
+        .page-block-text {
+            padding: 24px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.88rem;
+            line-height: 1.75;
+            color: var(--text-secondary);
         }
 
         mark {
-            background-color: rgba(79, 172, 254, 0.3);
-            color: white;
-            padding: 2px 4px;
-            border-radius: 4px;
-            border-bottom: 2px solid var(--accent-primary);
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 5px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
             background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            padding: 1px 3px;
+            border-radius: 2px;
+            border-bottom: 1.5px solid var(--accent-primary);
         }
 
-        @media (max-width: 768px) {
-            .header {
-                margin-bottom: 30px;
-            }
+        [data-theme="light"] mark {
+            background: rgba(0, 0, 0, 0.1);
+        }
 
-            .back-btn {
-                position: static;
-                transform: none;
-                display: inline-flex;
-                margin-bottom: 20px;
-            }
+        /* ── No data ── */
+        .no-data {
+            text-align: center;
+            padding: 80px 40px;
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+        }
 
-            .back-btn:hover {
-                transform: scale(1.05);
-            }
+        .no-data i {
+            font-size: 2.4rem;
+            margin-bottom: 16px;
+            display: block;
+            color: var(--text-muted);
+        }
 
-            h1 {
-                font-size: 2rem;
-            }
+        .no-data p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
 
-            .content-card {
-                padding: 20px;
-            }
+        .no-data a {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
 
-            .page-text {
-                padding: 15px;
-                font-size: 0.85rem;
-            }
+        /* ── Hidden (search filter) ── */
+        .page-block.hidden-by-search {
+            display: none;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Analysis</a>
-            <h1>Extracted Text</h1>
-            <p class="subtitle">Full raw content from your document</p>
+    <div class="page-wrap">
+
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <div class="header-badge"><i class="fa-solid fa-file-lines"></i> Full Extract</div>
+                <h1 class="page-title" id="docTitle">Extracted Text</h1>
+                <p class="page-subtitle" id="docSubtitle">Full raw content from your document</p>
+            </div>
+            <a id="backLink" href="/app" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Analysis
+            </a>
         </div>
 
-        <div class="content-card">
-            <div id="textResults"></div>
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <span class="page-count-badge" id="pageCountBadge">Loading...</span>
+                <button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">
+                    <i class="fa-regular fa-copy"></i> Copy All
+                </button>
+            </div>
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search in text..." oninput="filterPages(this.value)">
+            </div>
         </div>
+
+        <!-- Content -->
+        <div id="textResults"></div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Theme Init
-            if (localStorage.getItem('theme') === 'light') {
-                document.body.setAttribute('data-theme', 'light');
+            // Theme
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') document.body.setAttribute('data-theme', 'light');
+
+            // Auth guard
+            const token = localStorage.getItem('token');
+            if (!token) { window.location.href = '/'; return; }
+
+            // Back link: if analysis id is stored, go back to that analysis
+            const analysisId = sessionStorage.getItem('activeAnalysisId');
+            const backLink = document.getElementById('backLink');
+            if (analysisId) {
+                // We navigate to /app and the app will use activeAnalysisId from sessionStorage
+                backLink.href = '/app';
             }
 
+            // Get pages from sessionStorage (set by app.html)
+            const storedData = sessionStorage.getItem('extractedPages');
             const container = document.getElementById('textResults');
-            const storedData = localStorage.getItem('extractedPages');
-            const storedKeywords = localStorage.getItem('extractedKeywords'); // Keeping logic just in case
 
-            let keywords = [];
-            if (storedKeywords) {
-                try {
-                    keywords = JSON.parse(storedKeywords);
-                } catch (e) { console.error("Error parsing keywords:", e); }
+            if (!storedData) {
+                container.innerHTML = `
+                    <div class="no-data">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <p>No extracted text found.<br>
+                        <a href="/app">Go back</a> and process a PDF first.</p>
+                    </div>`;
+                document.getElementById('pageCountBadge').textContent = '0 pages';
+                return;
             }
 
-            if (storedData) {
-                try {
-                    const pages = JSON.parse(storedData);
-                    if (pages && pages.length > 0) {
-                        container.innerHTML = pages.map(page => {
-                            let highlightedText = page.text;
-                            // Basic escaping for HTML display
-                            highlightedText = highlightedText.replace(/&/g, "&amp;")
-                                .replace(/</g, "&lt;")
-                                .replace(/>/g, "&gt;");
-
-                            // Apply highlighting if keywords exist
-                            if (keywords.length > 0) {
-                                keywords.forEach(keyword => {
-                                    if (keyword && keyword.length > 2) {
-                                        const regex = new RegExp(`(${escapeRegExp(keyword)})`, 'gi');
-                                        highlightedText = highlightedText.replace(regex, '<mark>$1</mark>');
-                                    }
-                                });
-                            }
-
-                            return `
-                            <div class="page-block">
-                                <div class="page-header">
-                                    <span><i class="fa-regular fa-file-lines"></i> Page ${page.page}</span>
-                                </div>
-                                <div class="page-text">${highlightedText}</div>
-                            </div>
-                        `}).join('');
-                    } else {
-                        container.innerHTML = '<div class="no-data"><i class="fa-solid fa-triangle-exclamation"></i> No text content found.</div>';
-                    }
-                } catch (e) {
-                    console.error("Error parsing extracted text:", e);
-                    container.innerHTML = '<div class="no-data">Error loading text data.</div>';
-                }
-            } else {
-                container.innerHTML = '<div class="no-data">No extracted text found. Please ensure you have processed a document.</div>';
+            let pages;
+            try {
+                pages = JSON.parse(storedData);
+            } catch (e) {
+                container.innerHTML = `<div class="no-data"><i class="fa-solid fa-circle-exclamation"></i><p>Error reading extracted data.</p></div>`;
+                return;
             }
+
+            if (!pages || pages.length === 0) {
+                container.innerHTML = `<div class="no-data"><i class="fa-solid fa-file-slash"></i><p>No pages found in this document.</p></div>`;
+                document.getElementById('pageCountBadge').textContent = '0 pages';
+                return;
+            }
+
+            document.getElementById('pageCountBadge').textContent = `${pages.length} page${pages.length !== 1 ? 's' : ''}`;
+
+            // Render pages
+            container.innerHTML = pages.map(page => {
+                const isOcr = page.method && page.method.toLowerCase().includes('ocr');
+                const methodLabel = page.method || 'PyMuPDF';
+                const confText = page.confidence !== undefined && page.confidence !== 'N/A'
+                    ? ` · ${page.confidence}% conf.` : '';
+
+                const escaped = escapeHtml(page.text || '(empty page)');
+
+                return `
+                <div class="page-block" data-text="${escapeAttr(page.text || '')}" id="page-${page.page}">
+                    <div class="page-block-header">
+                        <div class="page-block-title">
+                            <i class="fa-regular fa-file-lines"></i>
+                            Page ${page.page}
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="page-method-badge ${isOcr ? 'ocr' : ''}">${methodLabel}${confText}</span>
+                            <button class="copy-page-btn" onclick="copyPage(${page.page})" title="Copy page text">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-block-text">${escaped}</div>
+                </div>`;
+            }).join('');
         });
 
-        function escapeRegExp(string) {
-            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(str) {
+            return str.replace(/"/g, '&quot;').replace(/\n/g, ' ');
+        }
+
+        function filterPages(query) {
+            const q = query.trim().toLowerCase();
+            const blocks = document.querySelectorAll('.page-block');
+            blocks.forEach(block => {
+                if (!q) {
+                    block.classList.remove('hidden-by-search');
+                    // Remove highlights
+                    const textEl = block.querySelector('.page-block-text');
+                    const raw = block.getAttribute('data-text') || '';
+                    textEl.innerHTML = escapeHtml(raw);
+                    return;
+                }
+                const raw = block.getAttribute('data-text') || '';
+                if (raw.toLowerCase().includes(q)) {
+                    block.classList.remove('hidden-by-search');
+                    // Apply highlight
+                    const textEl = block.querySelector('.page-block-text');
+                    const escaped = escapeHtml(raw);
+                    const regex = new RegExp(`(${escapeRegExp(escapeHtml(q))})`, 'gi');
+                    textEl.innerHTML = escaped.replace(regex, '<mark>$1</mark>');
+                } else {
+                    block.classList.add('hidden-by-search');
+                }
+            });
+        }
+
+        function escapeRegExp(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function copyPage(pageNum) {
+            const block = document.getElementById(`page-${pageNum}`);
+            if (!block) return;
+            const text = block.getAttribute('data-text') || '';
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = block.querySelector('.copy-page-btn');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 1800);
+            });
+        }
+
+        function copyAll() {
+            const storedData = sessionStorage.getItem('extractedPages');
+            if (!storedData) return;
+            const pages = JSON.parse(storedData);
+            const fullText = pages.map(p => `--- Page ${p.page} ---\n${p.text}`).join('\n\n');
+            navigator.clipboard.writeText(fullText).then(() => {
+                const btn = document.getElementById('copyAllBtn');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy All';
+                }, 2000);
+            });
         }
     </script>
 </body>

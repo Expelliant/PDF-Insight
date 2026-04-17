@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Insight AI — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Variables ── */
+        :root {
+            --bg-base: #000000;
+            --bg-mid: #0a0a0a;
+            --bg-surface1: rgba(255, 255, 255, 0.05);
+            --bg-surface2: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(10, 10, 12, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-primary: #ffffff;
+            --accent-secondary: #f0f0f0;
+            --accent-gradient: linear-gradient(135deg, #ffffff, #f0f0f0);
+            --accent-glow: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --text-muted: #666666;
+            --border: rgba(255, 255, 255, 0.15);
+            --border-hover: rgba(255, 255, 255, 0.35);
+            --danger: #f87171;
+            --success: #34d399;
+            --sidebar-w: 280px;
+            --card-radius: 18px;
+            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* ── Logout overlay ── */
+        @keyframes logoutSlideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        @keyframes logoutFadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes logoutFadeOut {
+            from { opacity: 1; }
+            to   { opacity: 0; }
+        }
+        @keyframes logoutFadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        #logoutOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            pointer-events: all;
+        }
+
+        .logout-panel {
+            position: absolute;
+            inset: 0;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoutSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Each phase sits absolutely stacked inside the panel */
+        .logout-phase {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .logout-phase.fade-out {
+            animation: logoutFadeOut 0.65s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+        }
+
+        .logout-phase.fade-in {
+            opacity: 0;
+            animation: logoutFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+        }
+
+        /* Icon pair shown together */
+        .logout-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            animation: logoutFadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+        }
+
+        .logout-icon-box {
+            width: 54px;
+            height: 54px;
+            border: 1.5px solid rgba(255,255,255,0.18);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #ffffff;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .logout-tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.8rem, 4.5vw, 3.6rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            text-align: center;
+            line-height: 1.1;
+            opacity: 0;
+            animation: logoutFadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards;
+        }
+
+        .logout-tagline .lo-dim {
+            font-weight: 300;
+            opacity: 0.4;
+        }
+
+        .logout-sub {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            opacity: 0;
+            animation: logoutFadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards;
+        }
+
+        /* Phase 2 — opening splash */
+        .logout-splash-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 4px;
+        }
+
+        .logout-splash-icon {
+            width: 60px;
+            height: 60px;
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: #ffffff;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .logout-opening-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .logout-opening-logo .lo-dim {
+            font-weight: 300;
+            opacity: 0.4;
+        }
+
+        .logout-opening-tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.35);
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #ffffff;
+            --bg-mid: #f5f5f5;
+            --bg-surface1: rgba(0, 0, 0, 0.04);
+            --bg-surface2: rgba(0, 0, 0, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --accent-primary: #000000;
+            --accent-secondary: #111111;
+            --accent-gradient: linear-gradient(135deg, #000000, #333333);
+            --accent-glow: rgba(0, 0, 0, 0.1);
+            --text-primary: #000000;
+            --text-secondary: #444444;
+            --text-muted: #888888;
+            --border: rgba(0, 0, 0, 0.12);
+            --border-hover: rgba(0, 0, 0, 0.35);
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Subtle white radial background glow */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        [data-theme="light"] body::before {
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0, 0, 0, 0.05) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 40% at 85% 70%, rgba(0, 0, 0, 0.03) 0%, transparent 60%);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 99px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* ═══════════════════════════════════════════
+           SIDEBAR
+        ═══════════════════════════════════════════ */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-width: var(--sidebar-w);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--glass-bg);
+            border-right: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 10;
+            padding: 24px 16px;
+            transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            min-width: 0;
+            padding: 0;
+            opacity: 0;
+            border-right-color: transparent;
+        }
+
+        /* When sidebar is collapsed, hide contents immediately */
+        .sidebar.collapsed>* {
+            display: none;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 8px 20px;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .sidebar-logo:hover .sidebar-logo-icon {
+            opacity: 0.85;
+        }
+
+        .sidebar-logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 4px;
+            background: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--bg-base);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo span {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 10px;
+            margin: 16px 0;
+            background: var(--bg-surface1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: var(--bg-base);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .new-analysis-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px;
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            border: none;
+            border-radius: 99px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .new-analysis-btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 8px;
+            margin-bottom: 8px;
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 99px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            background: var(--bg-surface1);
+            border-color: var(--border);
+        }
+
+        .history-item.active {
+            background: var(--bg-surface1);
+            border-color: var(--accent-primary);
+        }
+
+        .history-item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            background: var(--bg-surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--accent-secondary);
+        }
+
+        .history-item-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-item-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-item-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .history-item-delete {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .history-item:hover .history-item-delete {
+            opacity: 1;
+        }
+
+        .history-item-delete:hover {
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--danger);
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 24px 16px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .history-empty i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--accent-secondary);
+            opacity: 0.5;
+        }
+
+        .sidebar-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .sidebar-icon-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sidebar-icon-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            background: var(--bg-surface1);
+        }
+
+        .sidebar-icon-btn.danger:hover {
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        /* ═══════════════════════════════════════════
+           MAIN AREA
+        ═══════════════════════════════════════════ */
+        .main-area {
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 1;
+            padding: 0;
+        }
+
+        .main-inner {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 28px 80px;
+            transition: max-width 0.35s ease, padding 0.35s ease;
+        }
+
+        /* Expanded state when sidebar is collapsed */
+        .sidebar.collapsed+.main-area .main-inner {
+            max-width: 1250px;
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+
+
+
+        .hamburger-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .hamburger-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 99px;
+        }
+
+        h1.main-title {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 56px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+
+        /* ─── Upload ─── */
+        .upload-zone {
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            padding: 72px 40px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transform: scaleX(0);
+            transition: transform 0.35s ease;
+            transform-origin: left;
+        }
+
+        .upload-zone:hover::before,
+        .upload-zone.dragover::before {
+            transform: scaleX(1);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-icon-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 0;
+            border: 1.5px solid var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 1.6rem;
+            color: var(--accent-primary);
+            background: transparent;
+            position: relative;
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .upload-zone:hover .upload-icon-ring,
+        .upload-zone.dragover .upload-icon-ring {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+        }
+
+        .upload-zone h3 {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .upload-zone p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 99px;
+            border: none;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .back-btn {
+            border: 1.5px solid var(--border);
+            background: transparent;
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            margin-top: 16px;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            border-color: var(--accent-primary);
+        }
+
+        /* ─── Loading ─── */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .dot-loader {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .dot-loader span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+        .dot-loader span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot-loader span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotBounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.7);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* ─── Stats ─── */
+        /* Stats shown as an inverted stripe (matching landing.html stats-strip) */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-bottom: 0;
+            border: 1.5px solid var(--accent-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            background: var(--accent-primary);
+            gap: 1px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 680px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-base);
+            padding: 20px 16px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .stat-card:hover {
+            background: var(--accent-primary);
+        }
+
+        .stat-card:hover .stat-value,
+        .stat-card:hover .stat-label {
+            color: var(--bg-base);
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        /* ─── Chat Section Card ─── */
+        .chat-section-card {
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            padding: 48px 40px;
+            text-align: center;
+            margin-bottom: 32px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chat-section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transform: scaleX(0);
+            transition: transform 0.35s ease;
+            transform-origin: left;
+        }
+
+        .chat-section-card:hover {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .chat-section-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .chat-section-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 0;
+            border: 1.5px solid var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: var(--accent-primary);
+            background: transparent;
+            transition: var(--transition);
+        }
+
+        .chat-section-card:hover .chat-section-icon {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+        }
+
+        .chat-section-card h2 {
+            font-size: clamp(1.4rem, 3vw, 1.8rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .chat-section-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 12px;
+            line-height: 1.6;
+        }
+
+        .btn-chat-full {
+            margin-top: 10px;
+        }
+
+        /* ─── Analysis Panel ─── */
+        .glass-panel {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+        }
+
+        .section-title i {
+            color: var(--text-primary);
+        }
+
+        .section-title-line {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+            border: 1.5px solid var(--border);
+        }
+
+        @media (max-width: 600px) {
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .analysis-card {
+            background: transparent;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 24px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .analysis-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .analysis-card:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .analysis-card:hover::before {
+            opacity: 1;
+        }
+
+        .analysis-card:nth-child(even) {
+            border-right: none;
+        }
+
+        .analysis-card h3 {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .analysis-card h3 i {
+            color: var(--text-primary);
+        }
+
+        .analysis-card ul {
+            padding-left: 16px;
+        }
+
+        .analysis-card li {
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+        }
+
+        /* Keywords */
+        .keywords-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            padding: 5px 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .keyword-tag:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-base);
+        }
+
+        /* Summary */
+        .summary-text ul {
+            padding-left: 16px;
+        }
+
+        .summary-text li {
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.55;
+        }
+
+        /* FAQ */
+        .faq-accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            border: 1.5px solid var(--border);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .faq-question {
+            padding: 16px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            transition: transform 0.3s;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 20px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            padding: 0 20px 16px;
+        }
+
+        /* Flashcards */
+        .flashcards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1px;
+            background: var(--border);
+            border: 1.5px solid var(--border);
+        }
+
+        .flashcard {
+            width: calc(50% - 0.5px);
+            height: 120px;
+            perspective: 800px;
+            cursor: pointer;
+            background: var(--bg-base);
+        }
+
+        @media (max-width: 600px) {
+            .flashcard {
+                width: 100%;
+            }
+        }
+
+        .flashcard-inner {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            position: relative;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front,
+        .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 0;
+        }
+
+        .flashcard-front {
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-align: center;
+            border-top: 2px solid transparent;
+            transition: border-color 0.25s;
+        }
+
+        .flashcard:hover .flashcard-front {
+            border-top-color: var(--accent-primary);
+        }
+
+        .flashcard-back {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            transform: rotateY(180deg);
+            font-size: 0.8rem;
+            line-height: 1.5;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        /* Audio */
+        .audio-player-container {
+            margin-top: 24px;
+            border: 1.5px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* ─── Chat FAB ─── */
+        .chat-launcher {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            box-shadow: 0 4px 24px var(--accent-glow);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: var(--transition);
+            color: var(--bg-base);
+            font-size: 1.3rem;
+        }
+
+        .chat-launcher:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+
+        /* ─── Chat Window ─── */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 28px;
+            width: 370px;
+            height: 540px;
+            background: var(--bg-base);
+            border: 1.5px solid var(--border);
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+            animation: slideUp 0.28s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: var(--bg-surface1);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .close-chat {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            transition: color 0.2s;
+        }
+
+        .close-chat:hover {
+            color: var(--text-primary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .message-container.user {
+            flex-direction: row-reverse;
+            align-self: flex-end;
+        }
+
+        .message-container.ai {
+            align-self: flex-start;
+        }
+
+        .message-bubble {
+            padding: 11px 15px;
+            border-radius: 16px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            max-width: 85%;
+            word-wrap: break-word;
+        }
+
+        .message-container.user .message-bubble {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-container.ai .message-bubble {
+            background: var(--bg-surface2);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-surface1);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 9px 18px;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            outline: none;
+            transition: var(--transition);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .send-btn {
+            background: var(--accent-primary);
+            color: var(--bg-base);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .send-btn:hover {
+            filter: brightness(1.12);
+            transform: scale(1.06);
+        }
+
+        /* ─── Typing indicator ─── */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .typing-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* ─── Animations ─── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animated {
+            animation: fadeIn 0.4s ease both;
+        }
+
+        .fade-up {
+            animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* ─── Utilities ─── */
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                display: none;
+            }
+
+            .chat-window {
+                width: 92%;
+                right: 4%;
+            }
+        }
+
+        /* Float toggle — only visible when sidebar is collapsed */
+        .sidebar-toggle-float {
+            display: none;
+            position: fixed;
+            top: 18px;
+            left: 16px;
+            z-index: 100;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .sidebar-toggle-float:hover {
+            color: var(--accent-secondary);
+            border-color: var(--accent-primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Float hamburger: visible only when sidebar is collapsed -->
+    <button class="sidebar-toggle-float" id="sidebarToggleFloat" onclick="toggleSidebar()" title="Open sidebar">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- ════════════════ SIDEBAR ════════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo-row"
+            style="display:flex;align-items:center;justify-content:space-between;padding:4px 4px 20px 8px;border-bottom:1px solid var(--border);margin-bottom:0;">
+            <a class="sidebar-logo" href="/" title="Home" style="padding:0;border:none;flex:1;">
+                <div class="sidebar-logo-icon"><i class="fa-solid fa-file-lines"></i></div>
+                <span>PDF Insight</span>
+            </a>
+            <button class="hamburger-btn" onclick="toggleSidebar()" title="Collapse sidebar"
+                style="width:28px;height:28px;border-radius:8px;font-size:0.8rem;flex-shrink:0;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="user-chip">
+            <div class="user-avatar" id="userAvatar">?</div>
+            <div>
+                <div class="user-name" id="userNameDisplay">Loading...</div>
+                <div class="user-label">Your account</div>
+            </div>
+        </div>
+
+        <button class="new-analysis-btn" onclick="startNewAnalysis()">
+            <i class="fa-solid fa-plus"></i> New Analysis
+        </button>
+
+        <div class="sidebar-section-label">History (max 5)</div>
+        <div class="history-list" id="historyList">
+            <div class="history-empty">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                No analyses yet.<br>Upload a PDF to get started.
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="sidebar-icon-btn" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon" id="themeIcon"></i> Theme
+            </button>
+            <button class="sidebar-icon-btn danger" onclick="logout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- ════════════════ MAIN AREA ════════════════ -->
+    <main class="main-area">
+        <div class="main-inner">
+
+            <!-- Header -->
+            <div class="app-header">
+                <div class="app-header-left">
+                    <div class="header-badge"><i class="fa-solid fa-sparkles"></i> AI-Powered</div>
+                    <h1 class="main-title" id="mainTitle">PDF Insight</h1>
+                    <button id="backBtn" class="back-btn" onclick="goBack()" style="display:none;">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Upload
+                    </button>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fa-solid fa-moon" id="themeIconTop"></i>
+                </button>
+            </div>
+
+            <!-- Upload Section -->
+            <div id="uploadSection" class="fade-up" style="animation-delay:0.1s;">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon-ring">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    </div>
+                    <h3 id="uploadText">Drop your PDF here</h3>
+                    <p id="uploadSubtext">or click to browse — we'll do the rest</p>
+                    <input type="file" id="fileInput" accept=".pdf" style="display:none;">
+                </div>
+                <div style="text-align:center;">
+                    <button class="btn btn-primary" id="generateBtn" onclick="initiateAnalysis()"
+                        style="display:none;margin:24px auto 0;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Insights
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading" id="loadingSection">
+                <div class="dot-loader"><span></span><span></span><span></span></div>
+                <p id="loadingText" style="color:var(--text-secondary);font-size:0.95rem;">Processing your document...
+                </p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row fade-up" id="statsRow" style="display:none;animation-delay:0.15s;">
+                <div class="stat-card">
+                    <div class="stat-value" id="statPages">0</div>
+                    <div class="stat-label">Pages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statWords">0</div>
+                    <div class="stat-label">Words</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statChars">0</div>
+                    <div class="stat-label">Characters</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statUnique">0</div>
+                    <div class="stat-label">Unique Words</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statTime">0m</div>
+                    <div class="stat-label">Read Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statOcr">—</div>
+                    <div class="stat-label">OCR Confidence</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statLevel">...</div>
+                    <div class="stat-label">Reading Level</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statSentiment">...</div>
+                    <div class="stat-label">Tone</div>
+                </div>
+            </div>
+
+            <!-- Analysis Panel -->
+            <div class="glass-panel" id="analysisSection" style="display:none;">
+                <div class="section-title">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>AI Analysis</span>
+                    <div class="section-title-line"></div>
+                </div>
+                <div id="aiAnalysisContent" class="analysis-grid"></div>
+
+                <!-- Audio Player -->
+                <div class="audio-player-container" id="audioPlayerContainer" style="display:none;">
+                    <div
+                        style="border:1.5px solid var(--accent-primary);width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent-primary);font-size:1.1rem;">
+                        <i class="fa-solid fa-headphones"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <h4 style="margin:0;color:var(--text-primary);font-weight:700;letter-spacing:-0.01em;">Audio
+                            Overview</h4>
+                        <p
+                            style="margin:0;font-size:0.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;">
+                            Listen to the summary</p>
+                    </div>
+                    <audio id="audioPlayer" controls style="height:32px;filter:invert(1) grayscale(1);"></audio>
+                </div>
+
+                <!-- FAQ & Flashcards -->
+                <div id="extraFeaturesContainer" style="display:none;margin-top:40px;">
+                    <div class="section-title" style="margin-bottom:16px;">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>FAQ</span>
+                        <div class="section-title-line"></div>
+                    </div>
+                    <div id="faqContainer" class="faq-accordion"></div>
+
+                    <div class="section-title" style="margin-top:48px;margin-bottom:16px;">
+                        <i class="fa-solid fa-clone"></i>
+                        <span>Key Terms</span>
+                        <div class="section-title-line"></div>
+                    </div>
+                    <div id="flashcardsContainer" class="flashcards-container"></div>
+                </div>
+            </div>
+
+            <!-- Chat Section Card -->
+            <div class="chat-section-card fade-up" id="chatSectionCard" style="display:none; animation-delay:0.2s;"
+                onclick="openFullChat()">
+                <div class="chat-section-icon">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <div>
+                    <h2>Deep Dive with Chat</h2>
+                    <p>Ask specific questions, clarify complex terms, or brainstorm ideas based on this document in a
+                        personalized full-screen chat experience.</p>
+                </div>
+                <button class="btn btn-primary btn-chat-full">
+                    Open Full Chat <i class="fa-solid fa-arrow-right" style="margin-left:8px;"></i>
+                </button>
+            </div>
+
+            <!-- View Full Extract -->
+            <div id="textSection" style="text-align:center;margin-top:32px;display:none;" class="fade-up">
+                <button class="btn btn-secondary" onclick="openFullExtract()" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-file-lines"></i> View Full Extract
+                </button>
+            </div>
+
+        </div><!-- /main-inner -->
+    </main>
+
+    <!-- Chat FAB -->
+    <div class="chat-launcher" id="chatLauncher" onclick="toggleChat()">
+        <i class="fa-solid fa-message"></i>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <span>Chat with PDF</span>
+            <span class="close-chat" onclick="toggleChat()">×</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question..."
+                onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let token = localStorage.getItem('token');
+        let username = localStorage.getItem('username') || 'User';
+        let fullExtractedText = '';
+        let selectedFiles = [];
+
+        // ── Sidebar toggle ──
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const floatBtn = document.getElementById('sidebarToggleFloat');
+            sidebar.classList.toggle('collapsed');
+            floatBtn.style.display = sidebar.classList.contains('collapsed') ? 'flex' : 'none';
+        }
+        let chatHistory = [];  // session-only, not persisted
+        let activeAnalysisId = null;
+
+        // ── Auth Guard ──
+        if (!token) { window.location.href = '/'; }
+
+        // ── DOM ──
+        const uploadSection = document.getElementById('uploadSection');
+        const loadingSection = document.getElementById('loadingSection');
+        const loadingText = document.getElementById('loadingText');
+        const statsRow = document.getElementById('statsRow');
+        const analysisSection = document.getElementById('analysisSection');
+        const chatSectionCard = document.getElementById('chatSectionCard');
+        const textSection = document.getElementById('textSection');
+        const chatWindow = document.getElementById('chatWindow');
+        const chatLauncher = document.getElementById('chatLauncher');
+        const backBtn = document.getElementById('backBtn');
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const aiAnalysisContent = document.getElementById('aiAnalysisContent');
+        const generateBtn = document.getElementById('generateBtn');
+        const uploadText = document.getElementById('uploadText');
+        const uploadSubtext = document.getElementById('uploadSubtext');
+        const audioPlayerContainer = document.getElementById('audioPlayerContainer');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        // ── User display ──
+        document.getElementById('userNameDisplay').textContent = username;
+        document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+
+        // ── Theme ──
+        const _ti1 = document.getElementById('themeIcon');
+        const _ti2 = document.getElementById('themeIconTop');
+        function applyTheme(t) {
+            if (t === 'light') { document.body.setAttribute('data-theme', 'light'); _ti1.className = 'fa-solid fa-sun'; _ti2.className = 'fa-solid fa-sun'; }
+            else { document.body.removeAttribute('data-theme'); _ti1.className = 'fa-solid fa-moon'; _ti2.className = 'fa-solid fa-moon'; }
+        }
+        applyTheme(localStorage.getItem('theme') || 'dark');
+        function toggleTheme() {
+            const light = document.body.getAttribute('data-theme') === 'light';
+            const next = light ? 'dark' : 'light';
+            localStorage.setItem('theme', next); applyTheme(next);
+        }
+
+        // ── Logout ──
+        function logout() {
+            const overlay = document.createElement('div');
+            overlay.id = 'logoutOverlay';
+
+            const panel = document.createElement('div');
+            panel.className = 'logout-panel';
+
+            // ── Phase 1: Thank You ──
+            const phase1 = document.createElement('div');
+            phase1.className = 'logout-phase';
+            phase1.innerHTML = `
+                <div class="logout-icon-row">
+                    <div class="logout-icon-box"><i class="fa-solid fa-file-pdf"></i></div>
+                </div>
+                <div class="logout-tagline">Thank You for<br><span class="lo-dim">Insighting</span></div>
+                <div class="logout-sub">See you next time</div>
+            `;
+
+            // ── Phase 2: Opening splash (hidden initially) ──
+            const phase2 = document.createElement('div');
+            phase2.className = 'logout-phase';
+            phase2.style.opacity = '0';  // hidden until cross-dissolve
+            phase2.style.pointerEvents = 'none';
+            phase2.innerHTML = `
+                <div class="logout-splash-icon-row">
+                    <div class="logout-splash-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                </div>
+                <div class="logout-opening-logo">PDF <span class="lo-dim">Insight</span></div>
+                <div class="logout-opening-tagline">Powered by Gemini AI</div>
+            `;
+
+            panel.appendChild(phase1);
+            panel.appendChild(phase2);
+            overlay.appendChild(panel);
+            document.body.appendChild(overlay);
+
+            // After 2.6s: cross-dissolve phase1 → phase2
+            setTimeout(() => {
+                phase1.classList.add('fade-out');
+                phase2.classList.add('fade-in');
+
+                // After cross-dissolve + 2s dwell, clear and redirect
+                setTimeout(() => {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('username');
+                    sessionStorage.removeItem('activeAnalysisId');
+                    sessionStorage.removeItem('extractedPages');
+                    window.location.href = '/';
+                }, 2200);
+
+            }, 2600);
+        }
+
+        // ── Auth headers ──
+        function authHeaders() {
+            return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+        }
+
+        // ── Load history on page load ──
+        async function loadHistory() {
+            try {
+                const res = await fetch(`${API_URL}/history`, { headers: authHeaders() });
+                if (res.status === 401) { logout(); return; }
+                const data = await res.json();
+                renderHistoryList(data);
+            } catch (e) { console.error('History load failed', e); }
+        }
+
+        function renderHistoryList(items) {
+            const list = document.getElementById('historyList');
+            if (!items || items.length === 0) {
+                list.innerHTML = `<div class="history-empty"><i class="fa-solid fa-clock-rotate-left"></i>No analyses yet.<br>Upload a PDF to get started.</div>`;
+                return;
+            }
+            list.innerHTML = items.map(item => {
+                const d = new Date(item.created_at);
+                const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const name = item.filename || 'Untitled';
+                return `
+                <div class="history-item ${item.id === activeAnalysisId ? 'active' : ''}"
+                     id="hist-${item.id}"
+                     onclick="loadAnalysis(${item.id})">
+                    <div class="history-item-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div class="history-item-text">
+                        <div class="history-item-name" title="${name}">${name}</div>
+                        <div class="history-item-date">${dateStr}</div>
+                    </div>
+                    <button class="history-item-delete" onclick="deleteAnalysis(event, ${item.id})" title="Delete">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        async function loadAnalysis(id) {
+            try {
+                const res = await fetch(`${API_URL}/analysis/${id}`, { headers: authHeaders() });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                // Reset in-memory chat history before replaying from DB
+                // (prevents duplicates if loadAnalysis is called while in-memory state exists)
+                chatHistory = [];
+                const chatContainer = document.getElementById('chatMessages');
+                chatContainer.innerHTML = '';
+
+                // Replay chat history from DB, deduplicating consecutive identical entries
+                // (cleans up data corrupted by the prior double-save bug)
+                const rawHistory = data.chat_history || [];
+                const dbHistory = rawHistory.filter((msg, i) => {
+                    if (i === 0) return true;
+                    const prev = rawHistory[i - 1];
+                    return !(msg.text === prev.text && msg.type === prev.type);
+                });
+
+                if (dbHistory.length === 0) {
+                    addMessage("Hi! I'm ready to answer questions about this document.", 'ai', false);
+                } else {
+                    dbHistory.forEach(msg => {
+                        addMessage(msg.text, msg.type, false);
+                    });
+                    chatHistory = [...dbHistory]; // sync in-memory state with DB
+                }
+
+                // Restore state
+                fullExtractedText = ''; // Will be reconstructed from extractedPages on chat if needed
+                activeAnalysisId = id;
+                sessionStorage.setItem('activeAnalysisId', id);
+
+                // Restore extracted pages for this analysis from localStorage
+                // (only update sessionStorage if we have a localStorage copy;
+                //  do NOT clear sessionStorage here — it may already have the right
+                //  pages set by openFullExtract() right before navigation)
+                const storedPages = localStorage.getItem(`extractedPages_${id}`);
+                if (storedPages) {
+                    sessionStorage.setItem('extractedPages', storedPages);
+                }
+
+                // Show stats
+                const s = data.stats || {};
+                document.getElementById('statPages').textContent = s.pages || '—';
+                document.getElementById('statWords').textContent = s.words || '—';
+                document.getElementById('statChars').textContent = s.chars || '—';
+                document.getElementById('statUnique').textContent = s.unique || '—';
+                document.getElementById('statTime').textContent = s.time || '—';
+                document.getElementById('statOcr').textContent = s.ocr || '—';
+                document.getElementById('statLevel').textContent = s.level || '—';
+                document.getElementById('statSentiment').textContent = s.sentiment || '—';
+
+                // Show PDF name in header
+                const titleEl = document.getElementById('mainTitle');
+                if (titleEl && data.filename) {
+                    titleEl.textContent = data.filename.replace(/\.pdf$/i, '');
+                }
+
+                // Show analysis HTML
+                aiAnalysisContent.innerHTML = data.analysis_html || '<p>No analysis content found.</p>';
+
+                // Restore extra features (FAQ, flashcards) saved in stats
+                const extraEl = document.getElementById('extraFeaturesContainer');
+                const faqHtmlToRestore   = (typeof s.faqHtml === 'string'        && s.faqHtml.trim())        ? s.faqHtml        : null;
+                const flashHtmlToRestore = (typeof s.flashcardsHtml === 'string' && s.flashcardsHtml.trim()) ? s.flashcardsHtml : null;
+
+                if (s.extraVisible && extraEl && (faqHtmlToRestore || flashHtmlToRestore)) {
+                    const faqEl   = document.getElementById('faqContainer');
+                    const flashEl = document.getElementById('flashcardsContainer');
+                    if (faqEl   && faqHtmlToRestore)   faqEl.innerHTML   = faqHtmlToRestore;
+                    if (flashEl && flashHtmlToRestore) flashEl.innerHTML = flashHtmlToRestore;
+                    extraEl.style.display = 'block';
+                } else if (extraEl) {
+                    extraEl.style.display = 'none';
+                }
+
+                // Restore audio — re-generate TTS async (non-blocking)
+                if (s.summaryText) {
+                    fetch(`${API_URL}/tts`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: s.summaryText })
+                    }).then(r => r.ok ? r.blob() : null)
+                      .then(blob => {
+                          if (blob) {
+                              audioPlayer.src = URL.createObjectURL(blob);
+                              audioPlayerContainer.style.display = 'flex';
+                          }
+                      }).catch(() => {});
+                }
+
+                // Re-render chart if canvas present
+                const complexityData = s.complexityData || [];
+                if (complexityData.length > 0) {
+                    setTimeout(() => {
+                        const canvas = document.getElementById('complexityChart');
+                        if (canvas) renderChart(canvas.getContext('2d'), complexityData);
+                    }, 100);
+                }
+
+                uploadSection.style.display = 'none';
+                loadingSection.style.display = 'none';
+                statsRow.style.display = 'grid';
+                analysisSection.style.display = 'block';
+                chatSectionCard.style.display = 'flex';
+                textSection.style.display = 'block';
+                backBtn.style.display = 'block';
+                chatLauncher.style.display = 'flex';
+                audioPlayerContainer.style.display = 'none';
+
+                // Highlight history item
+                document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+                const histEl = document.getElementById(`hist-${id}`);
+                if (histEl) histEl.classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (e) { console.error('loadAnalysis failed', e); }
+        }
+
+        async function deleteAnalysis(e, id) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+            try {
+                await fetch(`${API_URL}/analysis/${id}`, { method: 'DELETE', headers: authHeaders() });
+                // If we were viewing this analysis, go back to upload
+                if (String(activeAnalysisId) === String(id)) goBack();
+                loadHistory();
+            } catch (err) {
+                btn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                btn.disabled = false;
+            }
+        }
+
+        function startNewAnalysis() {
+            goBack();
+        }
+
+        // ── Upload ──
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', e => {
+            e.preventDefault(); uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFileSelection(e.dataTransfer.files);
+        });
+        function handleFileSelect(e) { if (e.target.files.length) handleFileSelection(e.target.files); }
+        function handleFileSelection(files) {
+            selectedFiles = Array.from(files).filter(f => f.type === 'application/pdf');
+            if (!selectedFiles.length) { alert('Please upload a PDF file'); return; }
+            selectedFiles = [selectedFiles[0]];
+            loadingSection.style.display = 'none';
+            uploadText.textContent = '📄 ' + selectedFiles[0].name;
+            uploadSubtext.textContent = "Click 'Generate Insights' to process";
+            generateBtn.style.display = 'block';
+        }
+
+        // ── Go Back ──
+        function goBack() {
+            activeAnalysisId = null;
+            chatHistory = [];
+            fullExtractedText = '';
+            selectedFiles = [];
+            sessionStorage.removeItem('activeAnalysisId');
+            sessionStorage.removeItem('extractedPages');
+
+            loadingSection.style.display = 'none';
+            statsRow.style.display = 'none';
+            analysisSection.style.display = 'none';
+            if (chatSectionCard) chatSectionCard.style.display = 'none';
+            textSection.style.display = 'none';
+            chatLauncher.style.display = 'none';
+            chatWindow.style.display = 'none';
+            backBtn.style.display = 'none';
+            generateBtn.style.display = 'none';
+            const extras = document.getElementById('extraFeaturesContainer');
+            if (extras) extras.style.display = 'none';
+            audioPlayerContainer.style.display = 'none';
+
+            uploadText.textContent = 'Drop your PDF here';
+            uploadSubtext.textContent = 'or click to browse';
+            fileInput.value = '';
+            uploadSection.style.display = 'block';
+
+            // Reset header title
+            const titleEl = document.getElementById('mainTitle');
+            if (titleEl) titleEl.textContent = 'PDF Insight';
+
+            document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ── Initiate Analysis ──
+        async function initiateAnalysis() {
+            if (!selectedFiles.length) return;
+
+            uploadSection.style.display = 'none';
+            generateBtn.style.display = 'none';
+            loadingSection.style.display = 'block';
+            loadingText.textContent = 'Extracting text from your document...';
+
+            aiAnalysisContent.innerHTML = '';
+            chatHistory = [];  // reset before fresh analysis
+            document.getElementById('chatMessages').innerHTML = '';
+            addMessage("Hi! I'm ready to answer questions about your document.", 'ai', false);
+            document.getElementById('extraFeaturesContainer').style.display = 'none';
+            audioPlayerContainer.style.display = 'none';
+
+            const formData = new FormData();
+            selectedFiles.forEach(f => formData.append('file', f));
+
+            // Show PDF name in header immediately
+            const titleEl = document.getElementById('mainTitle');
+            if (titleEl) titleEl.textContent = selectedFiles[0].name.replace(/\.pdf$/i, '');
+
+
+            try {
+                // 1. Extract
+                const extractRes = await fetch(`${API_URL}/extract`, { method: 'POST', body: formData });
+                const extractData = await extractRes.json();
+                if (extractData.error) throw new Error(extractData.error);
+
+                fullExtractedText = extractData.full_text;
+                const wordCount = fullExtractedText.split(/\s+/).filter(w => w.length > 0).length;
+                const charCount = fullExtractedText.replace(/\s/g, '').length;
+                const uniqueWords = new Set(fullExtractedText.toLowerCase().match(/\b[a-z']+\b/g) || []).size;
+                const readTime = Math.ceil(wordCount / 200);
+                const ocrConf = extractData.statistics.average_confidence;
+                const ocrText = (ocrConf && ocrConf < 100) ? `${Math.round(ocrConf)}%` : '100% (native)';
+
+                document.getElementById('statPages').textContent = extractData.statistics.total_pages;
+                document.getElementById('statWords').textContent = wordCount.toLocaleString();
+                document.getElementById('statChars').textContent = charCount.toLocaleString();
+                document.getElementById('statUnique').textContent = uniqueWords.toLocaleString();
+                document.getElementById('statTime').textContent = `${readTime} min`;
+                document.getElementById('statOcr').textContent = ocrText;
+
+                const statsObj = {
+                    pages: extractData.statistics.total_pages,
+                    words: wordCount.toLocaleString(),
+                    chars: charCount.toLocaleString(),
+                    unique: uniqueWords.toLocaleString(),
+                    time: `${readTime} min`,
+                    ocr: ocrText,
+                    level: '...', sentiment: '...'
+                };
+
+                // Store extractedPages in sessionStorage AND localStorage (keyed by analysisId)
+                const pagesJSON = JSON.stringify(extractData.pages);
+                sessionStorage.setItem('extractedPages', pagesJSON);
+                // localStorage backup saved after we have the analysisId (below)
+
+                // 2. Analyze
+                loadingText.textContent = 'Generating AI insights & audio...';
+                const analysisResult = await analyzeText(fullExtractedText);
+
+                if (analysisResult) {
+                    statsObj.level     = analysisResult.level     || '...';
+                    statsObj.sentiment = analysisResult.sentiment || '...';
+                    if (analysisResult.complexityData) statsObj.complexityData = analysisResult.complexityData;
+                    if (analysisResult.summaryText)    statsObj.summaryText    = analysisResult.summaryText;
+                }
+
+                // Capture FAQ, flashcards HTML so they survive history restore
+                const _extraEl = document.getElementById('extraFeaturesContainer');
+                if (_extraEl && _extraEl.style.display !== 'none') {
+                    statsObj.faqHtml          = document.getElementById('faqContainer')?.innerHTML || '';
+                    statsObj.flashcardsHtml   = document.getElementById('flashcardsContainer')?.innerHTML || '';
+                    statsObj.extraVisible     = true;
+                }
+
+                // 3. Save to backend
+                const saveRes = await fetch(`${API_URL}/save-analysis`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        filename: selectedFiles[0].name,
+                        stats: statsObj,
+                        analysis_html: aiAnalysisContent.innerHTML
+                    })
+                });
+                const saveData = await saveRes.json();
+                activeAnalysisId = saveData.id;
+                sessionStorage.setItem('activeAnalysisId', activeAnalysisId);
+
+                // Persist pages in localStorage keyed by analysisId (survives tab close)
+                try {
+                    const pagesData = sessionStorage.getItem('extractedPages');
+                    if (pagesData) {
+                        // Keep at most 5 stored page sets to not bloat localStorage
+                        const oldKeys = Object.keys(localStorage)
+                            .filter(k => k.startsWith('extractedPages_'))
+                            .sort((a, b) => parseInt(a.split('_')[1]) - parseInt(b.split('_')[1]));
+                        while (oldKeys.length >= 5) {
+                            localStorage.removeItem(oldKeys.shift());
+                        }
+                        localStorage.setItem(`extractedPages_${activeAnalysisId}`, pagesData);
+                    }
+                } catch (storageErr) {
+                    console.warn('Could not persist extracted pages to localStorage:', storageErr);
+                }
+
+                // 4. Show results
+                loadingSection.style.display = 'none';
+                statsRow.style.display = 'grid';
+                analysisSection.style.display = 'block';
+                if (chatSectionCard) chatSectionCard.style.display = 'flex';
+                textSection.style.display = 'block';
+                backBtn.style.display = 'block';
+                chatLauncher.style.display = 'flex';
+
+                // Refresh history sidebar
+                loadHistory();
+
+            } catch (err) {
+                console.error(err);
+                alert('Error: ' + err.message);
+                uploadSection.style.display = 'block';
+                generateBtn.style.display = 'block';
+                loadingSection.style.display = 'none';
+            }
+        }
+
+        // ── Analyze Text ──
+        async function analyzeText(text) {
+            try {
+                const pages = JSON.parse(sessionStorage.getItem('extractedPages') || '[]');
+                const res = await fetch(`${API_URL}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, pages })
+                });
+                const data = await res.json();
+                if (data.error) {
+                    aiAnalysisContent.innerHTML = `<p style="color:var(--danger);">⚠️ ${data.error}</p>`;
+                    return null;
+                }
+
+                // ── Render FAQ ──
+                if (data.faq && data.faq.length > 0) {
+                    const box = document.getElementById('extraFeaturesContainer');
+                    const fc = document.getElementById('faqContainer');
+                    box.style.display = 'block';
+                    fc.innerHTML = data.faq
+                        .filter(item => item.question || item.q)
+                        .map(item => {
+                            const q = item.question || item.q || '';
+                            const a = item.answer  || item.a || '';
+                            return `
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFaq(this)">${q}</div>
+                            <div class="faq-answer">${a}</div>
+                        </div>`;
+                        }).join('');
+                }
+
+                // ── Render Flashcards (Key Terms) ──
+                if (data.flashcards && data.flashcards.length > 0) {
+                    const box = document.getElementById('extraFeaturesContainer');
+                    const fl = document.getElementById('flashcardsContainer');
+                    box.style.display = 'block';
+                    fl.innerHTML = data.flashcards
+                        .filter(c => c.front || c.term || c.back || c.definition)
+                        .map(c => {
+                            const front = c.front || c.term        || '';
+                            const back  = c.back  || c.definition  || '';
+                            return `
+                        <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">${front}</div>
+                                <div class="flashcard-back">${back}</div>
+                            </div>
+                        </div>`;
+                        }).join('');
+                }
+
+                // ── Generate Audio ──
+                if (data.summary) {
+                    try {
+                        const summaryText = Array.isArray(data.summary) ? data.summary.join('. ') : data.summary;
+                        const audioRes = await fetch(`${API_URL}/tts`, {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ text: summaryText })
+                        });
+                        if (audioRes.ok) {
+                            audioPlayer.src = URL.createObjectURL(await audioRes.blob());
+                            audioPlayerContainer.style.display = 'flex';
+                        }
+                    } catch (e) { console.error('Audio failed', e); }
+                }
+
+                // ── Build HTML ──
+                let html = '';
+                html += `<div class="analysis-card"><h3><i class="fa-solid fa-list-check"></i> Main Features</h3><ul>${data.main_features.map(f => `<li>${f}</li>`).join('')}</ul></div>`;
+                html += `<div class="analysis-card"><h3><i class="fa-solid fa-hashtag"></i> Key Values</h3><ul>${data.numerical_values.map(v => `<li>${v}</li>`).join('')}</ul></div>`;
+
+                if (data.keywords && data.keywords.length > 0) {
+                    html += `<div class="analysis-card"><h3><i class="fa-solid fa-key"></i> Keywords</h3><div class="keywords-wrap">${data.keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}</div></div>`;
+                }
+
+                if (data.summary) {
+                    const pts = Array.isArray(data.summary) ? data.summary : [data.summary];
+                    html += `<div class="analysis-card" style="grid-column:1/-1;border-left:4px solid var(--accent-secondary);"><h3><i class="fa-solid fa-align-left"></i> Summary</h3><div class="summary-text"><ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul></div></div>`;
+                }
+
+                if (data.complexity_scores && data.complexity_scores.length > 0) {
+                    const expPts = Array.isArray(data.complexity_explanation) ? data.complexity_explanation : [data.complexity_explanation || ''];
+                    html += `
+                    <div class="analysis-card" style="grid-column:1/-1;border-left:4px solid var(--accent-primary);">
+                        <h3>📈 Complexity Analysis</h3>
+                        <div style="height:260px;width:100%;position:relative;"><canvas id="complexityChart"></canvas></div>
+                        <div class="summary-text" style="margin-top:14px;font-style:italic;color:var(--text-secondary);">
+                            <strong>AI Insight:</strong><ul>${expPts.map(p => `<li>${p}</li>`).join('')}</ul>
+                        </div>
+                    </div>`;
+                }
+
+                aiAnalysisContent.innerHTML = html;
+
+                if (data.reading_level) document.getElementById('statLevel').textContent = data.reading_level;
+                if (data.sentiment) document.getElementById('statSentiment').textContent = data.sentiment;
+
+                if (data.complexity_scores && data.complexity_scores.length > 0) {
+                    setTimeout(() => {
+                        const canvas = document.getElementById('complexityChart');
+                        if (canvas) renderChart(canvas.getContext('2d'), data.complexity_scores);
+                    }, 100);
+                }
+
+                return {
+                    level: data.reading_level,
+                    sentiment: data.sentiment,
+                    complexityData: data.complexity_scores,
+                    summaryText: data.summary
+                        ? (Array.isArray(data.summary) ? data.summary.join('. ') : data.summary)
+                        : ''
+                };
+            } catch (err) {
+                console.error('Analyze Error', err);
+                aiAnalysisContent.innerHTML = `<p style="color:var(--danger);">Analysis failed: ${err.message}</p>`;
+                return null;
+            }
+        }
+
+        function renderChart(ctx, scores) {
+            const isLight = document.body.getAttribute('data-theme') === 'light';
+
+            // Use fully resolved colors so Chart.js / Canvas can actually render them
+            const lineColor   = isLight ? '#1d4ed8'               : '#ffffff';
+            const fillColor   = isLight ? 'rgba(29,78,216,0.08)'  : 'rgba(255,255,255,0.08)';
+            const gridColor   = isLight ? 'rgba(0,0,0,0.1)'       : 'rgba(255,255,255,0.1)';
+            const tickColor   = isLight ? '#555555'                : '#cccccc';
+            const legendColor = isLight ? '#111111'                : '#ffffff';
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: scores.map(s => `Page ${s.page}`),
+                    datasets: [{
+                        label: 'Complexity (1-10)',
+                        data: scores.map(s => s.score),
+                        borderColor: lineColor,
+                        backgroundColor: fillColor,
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: lineColor,
+                        pointRadius: 3,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            grid:  { color: gridColor },
+                            ticks: { color: tickColor }
+                        },
+                        x: {
+                            grid:  { color: gridColor },
+                            ticks: { color: tickColor }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: legendColor } }
+                    }
+                }
+            });
+        }
+
+        // ── Chat ──
+        function toggleChat() {
+            chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function openFullChat() {
+            if (activeAnalysisId) {
+                sessionStorage.setItem('activeAnalysisId', activeAnalysisId);
+                window.location.href = `/chat?id=${activeAnalysisId}`;
+            }
+        }
+
+        function openFullExtract() {
+            // Try sessionStorage first, then localStorage fallback
+            let pagesJSON = sessionStorage.getItem('extractedPages');
+            if (!pagesJSON && activeAnalysisId) {
+                pagesJSON = localStorage.getItem(`extractedPages_${activeAnalysisId}`);
+                if (pagesJSON) {
+                    // Restore into sessionStorage for extracted.html
+                    try { sessionStorage.setItem('extractedPages', pagesJSON); } catch(e) {}
+                }
+            }
+            if (!pagesJSON) {
+                alert('Extracted text not available for this analysis.\nPlease re-process the PDF to view the full extract.');
+                return;
+            }
+            sessionStorage.setItem('activeAnalysisId', activeAnalysisId || '');
+            window.location.href = '/extracted';
+        }
+        function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            input.value = '';
+
+            const loadingId = addLoadingIndicator();
+
+            // Always try to have full text context. If empty (loaded from history), recover it.
+            let chatContext = fullExtractedText;
+            if (!chatContext) {
+                try {
+                    const pages = JSON.parse(sessionStorage.getItem('extractedPages') || '[]');
+                    chatContext = pages.map(p => p.text).join('\n\n');
+                } catch (e) {
+                    console.warn('Could not recover context from extracted pages', e);
+                }
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        context: chatContext,
+                        question: text,
+                        history: chatHistory,
+                        analysis_id: activeAnalysisId
+                    })
+                });
+                const data = await res.json();
+                document.getElementById(loadingId).remove();
+                const answer = data.error ? 'Error: ' + data.error : data.answer;
+                addMessage(answer, 'ai');
+
+                // Save updated history to backend
+                saveChatToBackend();
+            } catch (err) {
+                document.getElementById(loadingId).remove();
+                addMessage('Network error: ' + err.message, 'ai');
+            }
+        }
+
+        async function saveChatToBackend() {
+            if (!activeAnalysisId) return;
+            try {
+                await fetch(`${API_URL}/analysis/${activeAnalysisId}/chat-history`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ history: chatHistory })
+                });
+            } catch (e) { console.error('Failed to save chat history', e); }
+        }
+
+        function renderMarkdown(text) {
+            // Escape HTML first (for user text safety); AI text is trusted from server
+            let t = text
+                // Bold: **text** or __text__
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/__(.+?)__/g, '<strong>$1</strong>')
+                // Italic: *text* or _text_
+                .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>')
+                // Inline code: `code`
+                .replace(/`([^`]+)`/g, '<code style="background:var(--bg-surface2);padding:2px 6px;border-radius:3px;font-family:monospace;font-size:0.85em;">$1</code>')
+                // Headings: ### ## #
+                .replace(/^### (.+)$/gm, '<p style="font-weight:700;font-size:0.95em;margin:10px 0 4px;color:var(--text-primary);">$1</p>')
+                .replace(/^## (.+)$/gm,  '<p style="font-weight:700;font-size:1em;margin:12px 0 4px;color:var(--text-primary);">$1</p>')
+                .replace(/^# (.+)$/gm,   '<p style="font-weight:800;font-size:1.05em;margin:14px 0 4px;color:var(--text-primary);">$1</p>')
+                // Unordered list items: - item or * item
+                .replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
+                // Numbered list items: 1. item
+                .replace(/^\d+\. (.+)$/gm, '<li style="list-style-type:decimal;">$1</li>')
+                // Wrap consecutive <li> in <ul>
+                .replace(/(<li>(?:.*?)<\/li>\n?)+/gs, m => `<ul style="padding-left:18px;margin:6px 0;">${m}</ul>`)
+                // Line breaks: double newline -> paragraph gap
+                .replace(/\n\n/g, '<br><br>')
+                // Single newline
+                .replace(/\n/g, '<br>');
+            return t;
+        }
+
+        function addMessage(text, type, save = true) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `message-container ${type}`;
+            const rendered = type === 'ai' ? renderMarkdown(text) : text;
+            div.innerHTML = `<div class="message-bubble">${rendered}</div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            if (save) chatHistory.push({ text, type });
+        }
+
+        function addLoadingIndicator() {
+            const id = 'loading-' + Date.now();
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.id = id; div.className = 'message-container ai';
+            div.innerHTML = `<div class="message-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function toggleFaq(el) { el.parentElement.classList.toggle('active'); }
+
+        // ── Init ──
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
+            // Auto-restore last analysis if returning from extracted/chat
+            const savedId = sessionStorage.getItem('activeAnalysisId');
+            if (savedId) {
+                loadAnalysis(parseInt(savedId));
+            } else {
+                uploadSection.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

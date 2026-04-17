@@ -15,35 +15,48 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            /* Modern Dark Theme Palette (Default) */
-            /* Deeper Navy Blue Gradient */
-            --bg-gradient: radial-gradient(circle at 50% 50%, #0a0b1e 0%, #02030a 100%);
-            --glass-bg: rgba(20, 20, 40, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-            --text-primary: #ffffff;
-            --text-secondary: #b0b0b0;
-            --accent-primary: #4facfe;
-            --accent-secondary: #00f2fe;
-            --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            --danger: #ff6b6b;
-            --success: #1dd1a1;
-            --card-radius: 24px;
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            /* === DARK NOIR + BLUE-VIOLET PALETTE === */
+            --bg-base: #06080f;
+            --bg-gradient: radial-gradient(ellipse at 50% 0%, #0e1545 0%, #06080f 65%);
+            --surface-1: rgba(255, 255, 255, 0.03);
+            --surface-2: rgba(255, 255, 255, 0.055);
+            --border: rgba(255, 255, 255, 0.07);
+            --border-hover: rgba(91, 112, 248, 0.45);
+            --glass-bg: rgba(10, 12, 38, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-shadow: 0 8px 40px rgba(0, 0, 0, 0.55);
+            --text-primary: #e8eaff;
+            --text-secondary: #7880aa;
+            --text-muted: #40486a;
+            /* === BLUE-VIOLET ACCENT === */
+            --accent-primary: #5b70f8;
+            --accent-secondary: #818cf8;
+            --accent-gradient: linear-gradient(135deg, #5b70f8 0%, #818cf8 100%);
+            --accent-glow: rgba(91, 112, 248, 0.32);
+            --danger: #f87171;
+            --success: #34d399;
+            --card-radius: 18px;
+            --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        /* Light Theme Palette */
+        /* === LIGHT THEME === */
         [data-theme="light"] {
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --bg-base: #f0f2ff;
+            --bg-gradient: linear-gradient(160deg, #f0f2ff 0%, #dce2ff 100%);
+            --surface-1: rgba(255, 255, 255, 0.8);
+            --surface-2: rgba(255, 255, 255, 0.95);
+            --border: rgba(0, 0, 0, 0.07);
+            --border-hover: rgba(91, 112, 248, 0.4);
             --glass-bg: rgba(255, 255, 255, 0.85);
-            /* More opaque for contrast */
-            --glass-border: rgba(0, 0, 0, 0.05);
-            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-            --text-primary: #1a202c;
-            --text-secondary: #4a5568;
-            --accent-primary: #3182ce;
-            --accent-secondary: #63b3ed;
-            --accent-gradient: linear-gradient(135deg, #3182ce 0%, #63b3ed 100%);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --glass-shadow: 0 4px 24px rgba(91, 112, 248, 0.1);
+            --text-primary: #18193a;
+            --text-secondary: #525888;
+            --text-muted: #9aa0cc;
+            --accent-primary: #4b60f5;
+            --accent-secondary: #6e7cf7;
+            --accent-gradient: linear-gradient(135deg, #4b60f5 0%, #6e7cf7 100%);
+            --accent-glow: rgba(75, 96, 245, 0.2);
         }
 
         * {
@@ -55,50 +68,66 @@
 
         body {
             background: var(--bg-gradient);
+            background-color: var(--bg-base);
             min-height: 100vh;
             color: var(--text-primary);
             overflow-x: hidden;
             line-height: 1.6;
-            padding-bottom: 50px;
+            padding-bottom: 60px;
+        }
+
+        /* Subtle noise grain for depth */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
         }
 
         /* Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
+            width: 5px;
         }
 
         ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
+            background: transparent;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            background: var(--text-muted);
+            border-radius: 99px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--accent-primary);
         }
 
-        /* Layout */
+        /* =========================================
+           LAYOUT
+        ========================================= */
         .app-container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 0 24px 24px;
             position: relative;
             z-index: 10;
         }
 
-        /* Glass Panel */
+        /* =========================================
+           GLASS PANEL
+        ========================================= */
         .glass-panel {
             background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
             border-radius: var(--card-radius);
-            padding: 30px;
-            margin-bottom: 30px;
+            padding: 32px;
+            margin-bottom: 24px;
             transition: var(--transition);
         }
 
@@ -107,303 +136,430 @@
         h3 {
             font-weight: 700;
             color: var(--text-primary);
-            /* Changed from white to variable */
-            margin-bottom: 0.5em;
+            margin-bottom: 0.4em;
         }
 
+        /* =========================================
+           GRADIENT TEXT
+        ========================================= */
         .text-gradient {
             background: var(--accent-gradient);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
+        /* =========================================
+           BUTTONS
+        ========================================= */
         .btn {
-            background: var(--accent-gradient);
-            color: white;
+            background: var(--accent-primary);
+            color: #fff;
             border: none;
-            padding: 12px 32px;
-            border-radius: 50px;
-            font-size: 1rem;
+            padding: 11px 28px;
+            border-radius: 99px;
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             text-decoration: none;
             transition: var(--transition);
+            letter-spacing: 0.01em;
+            box-shadow: 0 4px 20px var(--accent-glow);
         }
 
         .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 30px rgba(79, 172, 254, 0.4);
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px var(--accent-glow);
         }
 
-        /* Mode Overlay */
-        .mode-selection-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg-gradient);
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .mode-cards {
-            display: flex;
-            gap: 30px;
-            margin-top: 40px;
-            flex-wrap: wrap;
-            justify-content: center;
-            opacity: 0;
-            /* Updated: Hidden initially */
-            transform: translateY(100px);
-            /* Start lower for 2-3s fade up effect */
-            transition: opacity 2.5s ease-out, transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            /* Smooth physics curve */
-            position: relative;
-            z-index: 2020;
-            /* Ensure on top */
-        }
-
-        .mode-cards.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Falling Page Element */
-        .falling-page {
-            position: absolute;
-            top: -150px;
-            background: rgba(255, 255, 255, 0.15);
-            /* More visible */
-            /* Lighter glass */
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            /* Stronger border */
-            border-radius: 4px;
-            backdrop-filter: blur(3px);
-            pointer-events: none;
-            z-index: 2005;
-            /* Behind content */
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        @keyframes fall {
-            0% {
-                transform: translateY(0) rotate(0deg) translateX(0);
-                opacity: 0;
-            }
-
-            15% {
-                opacity: 1;
-            }
-
-            100% {
-                transform: translateY(120vh) rotate(720deg) translateX(var(--drift));
-                opacity: 0.8;
-            }
-        }
-
-
-
-
-
-        /* Mode Card (Glass) */
-        .mode-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            padding: 40px;
-            border-radius: 30px;
-            width: 320px;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            backdrop-filter: blur(12px);
-        }
-
-        .mode-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            border-color: var(--accent-primary);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        .mode-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            background: var(--accent-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-        }
-
-        .mode-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            color: var(--text-primary);
-            /* Changed from white to variable */
-        }
-
-        .mode-desc {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            line-height: 1.5;
-        }
-
-        /* Upload Area */
-        .upload-section {
-            display: none;
-            /* JS will toggle */
-            animation: fadeIn 0.5s ease-out;
+        .btn-secondary {
             background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
             box-shadow: none;
-            padding: 0;
-            margin-bottom: 30px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: rgba(124, 109, 243, 0.08);
+            box-shadow: none;
+        }
+
+        /* =========================================
+           HEADER
+        ========================================= */
+        .header {
+            text-align: center;
+            padding: 56px 0 40px;
+            position: relative;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(124, 109, 243, 0.12);
+            border: 1px solid rgba(124, 109, 243, 0.25);
+            color: var(--accent-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 99px;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            font-weight: 300;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 60px;
+        }
+
+        /* =========================================
+           THEME TOGGLE
+        ========================================= */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: var(--transition);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* =========================================
+           UPLOAD ZONE
+        ========================================= */
+        .upload-section {
+            display: block;
+            animation: fadeIn 0.45s ease-out;
+            margin-bottom: 24px;
         }
 
         .upload-zone {
-            border: 2px dashed rgba(255, 255, 255, 0.1);
-            border-radius: 30px;
-            padding: 60px 20px;
+            position: relative;
+            border: 1.5px dashed rgba(124, 109, 243, 0.25);
+            border-radius: 24px;
+            padding: 64px 24px;
             text-align: center;
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(124, 109, 243, 0.03);
             transition: var(--transition);
             cursor: pointer;
-            position: relative;
             overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: radial-gradient(ellipse at 50% 50%, rgba(124, 109, 243, 0.07) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .upload-zone:hover::before,
+        .upload-zone.dragover::before {
+            opacity: 1;
         }
 
         .upload-zone:hover,
         .upload-zone.dragover {
             border-color: var(--accent-primary);
-            background: rgba(79, 172, 254, 0.05);
+            background: rgba(124, 109, 243, 0.05);
         }
 
-        .upload-icon {
-            font-size: 4rem;
-            color: var(--text-secondary);
-            margin-bottom: 20px;
-            transition: var(--transition);
-        }
-
-        .upload-zone:hover .upload-icon {
+        .upload-icon-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid rgba(124, 109, 243, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.8rem;
             color: var(--accent-primary);
-            transform: scale(1.1);
+            background: rgba(124, 109, 243, 0.08);
+            transition: var(--transition);
+            position: relative;
+            /* keep in front of ::before */
+            z-index: 1;
         }
 
-        /* Stats Grid */
+        .upload-zone:hover .upload-icon-ring {
+            border-color: var(--accent-primary);
+            background: rgba(124, 109, 243, 0.14);
+            transform: scale(1.06);
+            box-shadow: 0 0 0 8px rgba(124, 109, 243, 0.08);
+        }
+
+        .upload-zone h3 {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================================
+           LOADING — 3-dot pulse
+        ========================================= */
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+            display: none;
+        }
+
+        .dot-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dot-loader span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: dotPulse 1.2s ease-in-out infinite;
+        }
+
+        .dot-loader span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot-loader span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotPulse {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.7);
+                opacity: 0.4;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        /* =========================================
+           STATS GRID
+        ========================================= */
         .stats-row {
             display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            /* Force 5 truly equal columns */
-            gap: 20px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-row {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         .stat-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 15px;
-            /* Slightly reduced padding */
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-top: 2.5px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 18px 14px 16px;
             text-align: center;
-            backdrop-filter: blur(12px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            /* Center horizontally */
-            height: 100%;
-            min-height: 140px;
-            /* Increased height to accommodate wrapping */
-        }
-
-        .stat-value {
-            font-size: 1.4rem;
-            /* Slightly smaller base size */
-            font-weight: 700;
-            margin-bottom: 5px;
-            background: linear-gradient(to right, var(--text-primary), var(--text-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            word-wrap: break-word;
-            /* Better wrapping */
-            line-height: 1.2;
-            width: 100%;
-        }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        /* Analysis Grid */
-        .analysis-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .analysis-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 30px;
-            height: 100%;
-            transition: var(--transition);
-            backdrop-filter: blur(12px);
-        }
-
-        .analysis-card h3 {
-            color: var(--text-primary);
-            /* Changed from white to variable */
-            margin-bottom: 15px;
-            font-size: 1.2rem;
-            border-bottom: 1px solid var(--glass-border);
-            padding-bottom: 10px;
-        }
-
-        .analysis-card ul {
-            padding-left: 20px;
-        }
-
-        .analysis-card li {
-            margin-bottom: 8px;
-            color: var(--text-secondary);
-        }
-
-        /* FAQ */
-        .faq-accordion {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .faq-item {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
+            height: 120px;
             overflow: hidden;
             transition: var(--transition);
         }
 
+        .stat-card:hover {
+            border-color: var(--accent-primary);
+            border-top-color: var(--accent-secondary);
+            background: rgba(124, 109, 243, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: clamp(1rem, 1.4vw, 1.45rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            word-break: break-word;
+            line-height: 1.2;
+            width: 100%;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        /* =========================================
+           ANALYSIS GRID
+        ========================================= */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .analysis-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .analysis-card:hover {
+            background: var(--surface-2);
+        }
+
+        .analysis-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .analysis-card ul {
+            padding-left: 18px;
+        }
+
+        .analysis-card li {
+            margin-bottom: 7px;
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+        }
+
+        .analysis-card p {
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+            line-height: 1.7;
+        }
+
+        /* =========================================
+           SECTION TITLE
+        ========================================= */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title h2 {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .section-title i {
+            color: var(--accent-primary);
+        }
+
+        /* =========================================
+           FAQ
+        ========================================= */
+        .faq-accordion {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-item {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .faq-item:hover {
+            border-color: var(--border-hover);
+        }
+
         .faq-question {
-            padding: 20px;
+            padding: 16px 20px;
             cursor: pointer;
             font-weight: 600;
+            font-size: 0.95rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -412,7 +568,7 @@
 
         .faq-question::after {
             content: '+';
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             color: var(--accent-primary);
             transition: transform 0.3s;
         }
@@ -426,25 +582,28 @@
             overflow: hidden;
             padding: 0 20px;
             transition: all 0.3s ease-out;
-            line-height: 1.6;
             color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.7;
         }
 
         .faq-item.active .faq-answer {
-            padding-bottom: 20px;
-            max-height: 500px;
+            padding-bottom: 18px;
+            max-height: 400px;
         }
 
-        /* Flashcards */
+        /* =========================================
+           FLASHCARDS
+        ========================================= */
         .flashcards-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
         }
 
         .flashcard {
             width: 100%;
-            height: 180px;
+            height: 160px;
             perspective: 1000px;
             cursor: pointer;
             background: transparent;
@@ -455,10 +614,10 @@
             width: 100%;
             height: 100%;
             text-align: center;
-            transition: transform 0.8s;
+            transition: transform 0.7s;
             transform-style: preserve-3d;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
         }
 
         .flashcard.flipped .flashcard-inner {
@@ -474,96 +633,88 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            border-radius: 20px;
+            padding: 18px;
+            border-radius: 16px;
         }
 
         .flashcard-front {
             background: var(--accent-gradient);
-            color: white;
+            color: #fff;
             font-weight: 700;
-            font-size: 1.15rem;
+            font-size: 1.05rem;
         }
 
         .flashcard-back {
-            background: rgba(30, 30, 50, 0.9);
-            color: white;
+            background: var(--surface-2);
+            color: var(--text-primary);
             transform: rotateY(180deg);
-            border: 1px solid var(--accent-primary);
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            line-height: 1.5;
             overflow-y: auto;
         }
 
-
-
-
-
-
-
-        /* Chat UI (Glass) */
+        /* =========================================
+           CHAT LAUNCHER — compact FAB
+        ========================================= */
         .chat-launcher {
             position: fixed;
-            bottom: 30px;
-            right: 30px;
-            /* width: 60px; REMOVED fixed width */
-            padding: 18px 35px;
-            /* Significantly increased padding */
-            height: auto;
-            /* Let it grow */
-            min-height: 70px;
-            /* Taller */
-            background: var(--accent-gradient);
-            border-radius: 50px;
-            /* Pill shape */
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            display: flex;
+            bottom: 28px;
+            right: 28px;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            box-shadow: 0 4px 24px var(--accent-glow), 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: none;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             z-index: 1000;
             transition: var(--transition);
-            color: white;
-            font-size: 1.4rem;
-            /* Larger font */
-            /* Adjusted font size */
-            font-weight: 700;
-            /* Bolder */
-            display: none;
-            gap: 15px;
-            /* More space */
-            /* Space between icon and text */
-            /* Hidden by default */
+            color: #fff;
+            font-size: 1.3rem;
+        }
+
+        .chat-launcher.has-label {
+            width: auto;
+            border-radius: 99px;
+            padding: 0 22px;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
         }
 
         .chat-launcher:hover {
-            transform: translateY(-5px);
-            /* Simple lift */
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 32px var(--accent-glow), 0 12px 40px rgba(0, 0, 0, 0.35);
         }
 
+        /* =========================================
+           CHAT WINDOW
+        ========================================= */
         .chat-window {
             position: fixed;
-            bottom: 110px;
-            bottom: 110px;
-            right: 30px;
-            width: 380px;
-            height: 600px;
+            bottom: 100px;
+            right: 28px;
+            width: 370px;
+            height: 580px;
             background: var(--glass-bg);
-            /* Use theme variable */
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
+            backdrop-filter: blur(24px);
+            border-radius: 22px;
             border: 1px solid var(--glass-border);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
             display: none;
             flex-direction: column;
             overflow: hidden;
             z-index: 1000;
-            animation: slideUp 0.3s ease-out;
+            animation: slideUp 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
         @keyframes slideUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(16px);
             }
 
             to {
@@ -573,29 +724,42 @@
         }
 
         .chat-header {
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border-bottom: 1px solid var(--glass-border);
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-weight: 700;
+            font-size: 0.95rem;
+            background: rgba(124, 109, 243, 0.06);
+        }
+
+        .close-chat {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .close-chat:hover {
+            color: var(--text-primary);
         }
 
         .chat-messages {
             flex: 1;
-            padding: 20px;
+            padding: 16px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 12px;
         }
 
         .message-bubble {
-            padding: 14px 18px;
-            border-radius: 18px;
-            font-size: 0.95rem;
-            line-height: 1.5;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.55;
             max-width: 85%;
             word-wrap: break-word;
         }
@@ -605,8 +769,8 @@
         }
 
         .message-container.user .message-bubble {
-            background: var(--accent-gradient);
-            color: white;
+            background: var(--accent-primary);
+            color: #fff;
             border-bottom-right-radius: 4px;
         }
 
@@ -615,108 +779,117 @@
         }
 
         .message-container.ai .message-bubble {
-            background: rgba(255, 255, 255, 0.1);
+            background: var(--surface-2);
             color: var(--text-primary);
             border-bottom-left-radius: 4px;
         }
 
         .chat-input-area {
-            padding: 15px;
-            border-top: 1px solid var(--glass-border);
-            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-top: 1px solid var(--border);
             display: flex;
-            gap: 10px;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.15);
         }
 
         .chat-input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.05);
-            /* keep subtle */
-            border: 1px solid var(--glass-border);
-            border-radius: 25px;
-            padding: 12px 20px;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 10px 18px;
             color: var(--text-primary);
-            /* Use theme variable */
+            font-size: 0.9rem;
             outline: none;
             transition: var(--transition);
         }
 
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
         .chat-input:focus {
-            background: rgba(255, 255, 255, 0.1);
             border-color: var(--accent-primary);
+            background: var(--surface-2);
         }
 
         .send-btn {
-            background: var(--accent-gradient);
-            color: white;
-            width: 45px;
-            height: 45px;
+            background: var(--accent-primary);
+            color: #fff;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 0.9rem;
             transition: var(--transition);
         }
 
         .send-btn:hover {
-            transform: scale(1.1);
+            filter: brightness(1.12);
+            transform: scale(1.06);
         }
 
-        /* Audio Player */
+        /* =========================================
+           AUDIO PLAYER
+        ========================================= */
         .audio-player-container {
             margin-top: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 15px;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
-            gap: 15px;
-            border: 1px solid var(--glass-border);
+            gap: 14px;
         }
 
-        .loading {
-            text-align: center;
-            padding: 40px;
-            display: none;
-        }
+        /* =========================================
+           ANIMATIONS
+        ========================================= */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
 
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-top: 4px solid var(--accent-primary);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
+            to {
                 transform: rotate(360deg);
             }
         }
 
-        /* Utilities */
+        /* Legacy spinner (kept for safety) */
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top: 3px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        /* =========================================
+           UTILITIES
+        ========================================= */
         .hidden {
             display: none !important;
         }
 
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
         @media (max-width: 768px) {
-            .mode-cards {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .analysis-grid {
-                grid-template-columns: 1fr;
-            }
-
             .chat-window {
                 width: 90%;
                 right: 5%;
@@ -728,69 +901,48 @@
 
 <body>
     <!-- Theme Toggle -->
-    <button class="btn" id="themeToggle" onclick="toggleTheme()"
-        style="position: fixed; top: 20px; right: 20px; z-index: 3000; padding: 10px 20px; font-size: 0.9rem;">
-        <i class="fa-solid fa-moon"></i> Dark Mode
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
     </button>
-
-    <!-- Mode Selection Overlay -->
-    <div class="mode-selection-overlay" id="modeSelection">
-        <h1 class="text-gradient" style="font-size: 3.5rem; margin-bottom: 20px; position: relative; z-index: 2020;">PDF
-            Insight AI</h1>
-        <p
-            style="color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 40px; position: relative; z-index: 2020;">
-            Select how you want to analyze
-            your documents</p>
-
-        <div class="mode-cards" id="modeCards">
-            <div class="mode-card" onclick="selectMode('single')">
-                <span class="mode-icon"><i class="fa-solid fa-file-pdf"></i></span>
-                <div class="mode-title">Single Document</div>
-                <div class="mode-desc">Deep analysis of a single PDF. thorough extraction, summary, and chat specific to
-                    one file.</div>
-            </div>
-            <div class="mode-card" onclick="selectMode('multi')">
-                <span class="mode-icon"><i class="fa-solid fa-layer-group"></i></span>
-                <div class="mode-title">Multi-Document (RAG)</div>
-                <div class="mode-desc">Upload multiple PDFs. Compare content, search across files, and generate a
-                    unified summary.</div>
-            </div>
-        </div>
-    </div>
 
     <div class="app-container">
         <!-- Main Header -->
-        <div class="header" style="text-align: center; margin-bottom: 50px;">
+        <div class="header" id="mainHeader">
             <!-- Back Button -->
-            <button class="btn btn-secondary back-btn" id="backBtn" onclick="goBack()"
-                style="position: absolute; left: 0; top: 0; display: none;">
+            <button class="btn btn-secondary back-btn" id="backBtn" onclick="goBack()" style="display: none;">
                 <i class="fa-solid fa-arrow-left"></i> Back
             </button>
 
-            <h1 class="text-gradient" id="mainTitle" style="font-size: 3rem;">PDF Insight</h1>
-            <p id="mainSubtitle" style="color: var(--text-secondary); font-size: 1.1rem;">Unlock knowledge from your
-                documents instantly.</p>
+            <div><span class="header-badge"><i class="fa-solid fa-sparkles"></i> AI-Powered</span></div>
+
+            <h1 class="text-gradient" id="mainTitle">PDF Insight</h1>
+            <p id="mainSubtitle">Unlock knowledge from your documents instantly.</p>
         </div>
 
         <!-- Upload Section -->
-        <div class="glass-panel upload-section" id="uploadSection">
+        <div class="upload-section" id="uploadSection">
             <div class="upload-zone" id="uploadZone">
-                <div class="upload-icon" style="font-size: 3rem; color: var(--accent-primary); margin-bottom: 15px;"><i
-                        class="fa-solid fa-cloud-arrow-up"></i></div>
-                <h3 id="uploadText" style="color: var(--text-primary); margin-bottom: 10px;">Drop your PDF here</h3>
-                <p id="uploadSubtext" style="color: var(--text-secondary);">or click to browse</p>
+                <div class="upload-icon-ring">
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                </div>
+                <h3 id="uploadText">Drop your PDF here</h3>
+                <p id="uploadSubtext">or click to browse</p>
                 <input type="file" id="fileInput" accept=".pdf" style="display: none;">
             </div>
 
-            <button class="btn" id="generateBtn" onclick="initiateAnalysis()" style="display: none; margin: 30px auto;">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Insights
-            </button>
+            <div style="text-align:center;">
+                <button class="btn" id="generateBtn" onclick="initiateAnalysis()"
+                    style="display: none; margin: 28px auto 0;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Insights
+                </button>
+            </div>
         </div>
 
         <!-- Loading -->
         <div class="loading" id="loadingSection">
-            <div class="spinner"></div>
-            <p id="loadingText" style="color: var(--text-secondary);">Processing your document...</p>
+            <div class="dot-loader"><span></span><span></span><span></span></div>
+            <p id="loadingText" style="color: var(--text-secondary); font-size: 0.95rem;">Processing your document...
+            </p>
         </div>
 
         <!-- Stats Row -->
@@ -804,16 +956,28 @@
                 <div class="stat-label">Words</div>
             </div>
             <div class="stat-card">
+                <div class="stat-value" id="statChars">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statUnique">0</div>
+                <div class="stat-label">Unique Words</div>
+            </div>
+            <div class="stat-card">
                 <div class="stat-value" id="statTime">0m</div>
                 <div class="stat-label">Read Time</div>
             </div>
             <div class="stat-card">
+                <div class="stat-value" id="statOcr">—</div>
+                <div class="stat-label">OCR Confidence</div>
+            </div>
+            <div class="stat-card">
                 <div class="stat-value" id="statLevel">...</div>
-                <div class="stat-label">Conf. Level</div>
+                <div class="stat-label">Reading Level</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value" id="statSentiment">...</div>
-                <div class="stat-label">Sentiment</div>
+                <div class="stat-label">Tone</div>
             </div>
         </div>
 
@@ -864,10 +1028,9 @@
 
     </div>
 
-    <!-- Chat -->
+    <!-- Chat FAB -->
     <div class="chat-launcher" id="chatLauncher" onclick="toggleChat()">
         <i class="fa-solid fa-message"></i>
-        <span>Chat with your PDF</span>
     </div>
 
     <div class="chat-window" id="chatWindow">
@@ -888,10 +1051,8 @@
         let fullExtractedText = "";
         let selectedFiles = [];
         let chatHistory = [];
-        let currentMode = 'single';
 
         // DOM Elements
-        const modeSelection = document.getElementById('modeSelection');
         const uploadSection = document.getElementById('uploadSection');
         const loadingSection = document.getElementById('loadingSection');
         const loadingText = document.getElementById('loadingText');
@@ -901,48 +1062,6 @@
         const chatWindow = document.getElementById('chatWindow');
         const chatLauncher = document.getElementById('chatLauncher');
         const backBtn = document.getElementById('backBtn');
-        // Entry Animation
-        function startEntryAnimation() {
-            const overlay = document.getElementById('modeSelection');
-            const modeCards = document.getElementById('modeCards');
-            const pageCount = 20;
-
-            // Spawn falling pages
-            for (let i = 0; i < pageCount; i++) {
-                const page = document.createElement('div');
-                page.classList.add('falling-page');
-
-                // Random properties
-                const size = Math.random() * 40 + 30; // 30-70px
-                const startLeft = Math.random() * 100; // 0-100%
-                const duration = Math.random() * 3 + 2; // 2-5s
-                const delay = Math.random() * 1.5; // 0-1.5s
-                const drift = (Math.random() - 0.5) * 200 + 'px'; // -100 to 100px X drift
-
-                page.style.width = `${size * 0.7}px`; // Aspect ratio of a page approx
-                page.style.height = `${size}px`;
-                page.style.left = `${startLeft}%`;
-                page.style.setProperty('--drift', drift);
-                page.style.animation = `fall ${duration}s linear ${delay}s infinite`;
-
-                overlay.appendChild(page);
-            }
-
-            // Reveal buttons slowly (after pages start falling)
-            setTimeout(() => {
-                modeCards.classList.add('visible');
-            }, 800);
-        }
-
-        // Initialize Animation on Load
-        window.addEventListener('load', () => {
-            // Only run if we are in mode selection state
-            if (!localStorage.getItem('appState')) {
-                startEntryAnimation();
-            } else {
-                document.getElementById('modeCards').classList.add('visible');
-            }
-        });
 
         const fileInput = document.getElementById('fileInput');
         const uploadZone = document.getElementById('uploadZone');
@@ -954,26 +1073,7 @@
         const audioPlayerContainer = document.getElementById('audioPlayerContainer');
         const audioPlayer = document.getElementById('audioPlayer');
 
-        // Mode Selection
-        function selectMode(mode) {
-            currentMode = mode;
-            modeSelection.style.display = 'none';
-            uploadSection.style.display = 'block'; // Ensure upload section is shown
-            // Actually, the HTML structure I wrote puts modeSelection as overlay.
-            // So hiding it reveals the app-container underneath.
 
-            if (mode === 'multi') {
-                mainTitle.innerHTML = '<i class="fa-solid fa-layer-group"></i> Multi-Doc Insight';
-                uploadText.textContent = "Drop PDFs here";
-                fileInput.setAttribute('multiple', 'true');
-                uploadSubtext.textContent = "Upload multiple files for combined analysis";
-            } else {
-                mainTitle.innerHTML = '<i class="fa-solid fa-file-pdf"></i> PDF Insight';
-                uploadText.textContent = "Drop your PDF here";
-                fileInput.removeAttribute('multiple');
-                uploadSubtext.textContent = "or click to browse";
-            }
-        }
 
         // Event Listeners
         uploadZone.addEventListener('click', () => fileInput.click());
@@ -986,14 +1086,14 @@
         });
 
         uploadZone.addEventListener('dragleave', () => {
-            uploadZone.style.borderColor = 'transparent'; // Reset roughly or rely on CSS hover
-            // better to use class but inline style for quick feedback
-            uploadZone.style.borderColor = '#4facfe'; // default dashed
+            uploadZone.classList.remove('dragover');
+            uploadZone.style.borderColor = '';
         });
 
         uploadZone.addEventListener('drop', (e) => {
             e.preventDefault();
-            uploadZone.style.borderColor = '#4facfe';
+            uploadZone.classList.remove('dragover');
+            uploadZone.style.borderColor = '';
             if (e.dataTransfer.files.length) handleFileSelection(e.dataTransfer.files);
         });
 
@@ -1009,9 +1109,8 @@
                 return;
             }
 
-            if (currentMode === 'single' && selectedFiles.length > 1) {
-                alert('Please select only one file for Single Mode, or switch to Multi-Doc mode.');
-                selectedFiles = [selectedFiles[0]];
+            if (selectedFiles.length > 1) {
+                selectedFiles = [selectedFiles[0]]; // Always single file only
             }
 
             // Enforce UI State
@@ -1032,12 +1131,49 @@
 
         function restoreState() {
             if (localStorage.getItem('appState') === 'results') {
-                modeSelection.style.display = 'none';
                 restoreResults();
             } else {
-                modeSelection.style.display = 'flex';
-                // uploadSection is visible by default in HTML? No, it's there.
+                // Show upload section directly — no mode selection screen
+                uploadSection.style.display = 'block';
             }
+        }
+
+        function goBack() {
+            // Clear saved state
+            localStorage.clear();
+
+            // Hide all results sections
+            loadingSection.style.display = 'none';
+            statsRow.style.display = 'none';
+            analysisSection.style.display = 'none';
+            textSection.style.display = 'none';
+            chatLauncher.style.display = 'none';
+            chatWindow.style.display = 'none';
+
+            // Hide buttons
+            backBtn.style.display = 'none';
+            generateBtn.style.display = 'none';
+
+            // Hide extras
+            const extras = document.getElementById('extraFeaturesContainer');
+            if (extras) extras.style.display = 'none';
+            audioPlayerContainer.style.display = 'none';
+
+            // Reset upload zone text
+            uploadText.textContent = 'Drop your PDF here';
+            uploadSubtext.textContent = 'or click to browse';
+
+            // Reset file input so re-uploading the same file triggers onChange
+            fileInput.value = '';
+
+            // Reset state
+            fullExtractedText = '';
+            selectedFiles = [];
+            chatHistory = [];
+
+            // Show upload screen and scroll to top
+            uploadSection.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function restoreResults() {
@@ -1053,7 +1189,10 @@
                 // Restore Stats
                 document.getElementById('statPages').textContent = stats.pages;
                 document.getElementById('statWords').textContent = stats.words;
+                document.getElementById('statChars').textContent = stats.chars || '—';
+                document.getElementById('statUnique').textContent = stats.unique || '—';
                 document.getElementById('statTime').textContent = stats.time;
+                document.getElementById('statOcr').textContent = stats.ocr || '—';
                 document.getElementById('statLevel').textContent = stats.level;
                 document.getElementById('statSentiment').textContent = stats.sentiment;
 
@@ -1061,7 +1200,7 @@
                 aiAnalysisContent.innerHTML = analysisHTML;
 
                 // Show Sections
-                statsRow.style.display = 'flex';
+                statsRow.style.display = 'grid';
                 analysisSection.style.display = 'block'; // glass panel
                 textSection.style.display = 'block';
                 backBtn.style.display = 'block';
@@ -1154,6 +1293,10 @@
                 } else {
                     chatHistory.forEach(msg => addMessage(msg.text, msg.type, false));
                 }
+            } else {
+                // Saved state is incomplete — clear it and show upload screen
+                localStorage.clear();
+                uploadSection.style.display = 'block';
             }
         }
 
@@ -1186,19 +1329,29 @@
                 fullExtractedText = extractData.full_text;
 
                 // Stats
-                const wordCount = fullExtractedText.split(/\s+/).length;
+                const wordCount = fullExtractedText.split(/\s+/).filter(w => w.length > 0).length;
+                const charCount = fullExtractedText.replace(/\s/g, '').length;
+                const uniqueWords = new Set(fullExtractedText.toLowerCase().match(/\b[a-z']+\b/g) || []).size;
                 const readTime = Math.ceil(wordCount / 200);
+                const ocrConf = extractData.statistics.average_confidence;
+                const ocrConfText = (ocrConf && ocrConf < 100) ? `${Math.round(ocrConf)}%` : '100% (native)';
 
                 document.getElementById('statPages').textContent = extractData.statistics.total_pages;
                 document.getElementById('statWords').textContent = wordCount.toLocaleString();
+                document.getElementById('statChars').textContent = charCount.toLocaleString();
+                document.getElementById('statUnique').textContent = uniqueWords.toLocaleString();
                 document.getElementById('statTime').textContent = `${readTime} min`;
+                document.getElementById('statOcr').textContent = ocrConfText;
 
                 localStorage.setItem('extractedPages', JSON.stringify(extractData.pages));
                 localStorage.setItem('fullText', fullExtractedText);
                 localStorage.setItem('stats', JSON.stringify({
                     pages: extractData.statistics.total_pages,
                     words: wordCount.toLocaleString(),
+                    chars: charCount.toLocaleString(),
+                    unique: uniqueWords.toLocaleString(),
                     time: `${readTime} min`,
+                    ocr: ocrConfText,
                     level: '...',
                     sentiment: '...'
                 }));
@@ -1209,12 +1362,14 @@
 
                 // 3. Show Results
                 loadingSection.style.display = 'none';
-                statsRow.style.display = 'flex';
+                statsRow.style.display = 'grid';
                 analysisSection.style.display = 'block';
                 textSection.style.display = 'block';
                 backBtn.style.display = 'block';
                 chatLauncher.style.display = 'flex';
 
+                // Save analysis HTML for restore (only saved after successful analysis)
+                localStorage.setItem('analysisHTML', aiAnalysisContent.innerHTML);
                 localStorage.setItem('appState', 'results');
 
             } catch (error) {
@@ -1238,7 +1393,7 @@
                 const data = await response.json();
                 if (data.error) {
                     aiAnalysisContent.innerHTML = `<p style="color: var(--danger);">⚠️ ${data.error}</p>`;
-                    return;
+                    throw new Error(data.error); // propagate so initiateAnalysis doesn't save broken state
                 }
 
                 // Render FAQs
@@ -1427,44 +1582,6 @@
             }
         }
 
-        function goBack() {
-            statsRow.style.display = 'none';
-            analysisSection.style.display = 'none'; // Hide glass panel
-            textSection.style.display = 'none';
-            backBtn.style.display = 'none';
-            // chatLauncher.style.display = 'none';  <-- user wants it to stay? 
-            // BUT if we go back to mode selection, context is lost.
-            // If the user means "Back from Chat Window", that's handled by toggleChat (doesn't hide).
-            // If the user means "Back button in Chat Page", they return here and restoreResults runs, showing it.
-            // Assuming "clicks back from the chat" refers to closing the overlay or returning from chat.html.
-            // I will comment out hiding it here, BUT wait, if we clear data, chat is useless.
-            // "even if the user clicks back from the chat" -> The new Chat Page has a Back button.
-            // When clicked, it loads index.html. restoreState() -> restoreResults() -> shows launcher.
-            // So it IS persistent logic. 
-            // I will strictly hide it ONLY if we are truly resetting app state (which goBack does).
-            // But to be safe and address "always stays there", maybe they mean the floating button
-            // should remain if I close the *window*.
-            // I'll leave the logic as is for goBack() because that's a hard reset.
-            // For the toggle, it's already persistent.
-            chatLauncher.style.display = 'none';
-            chatWindow.style.display = 'none';
-
-            modeSelection.style.display = 'flex';
-            loadingSection.style.display = 'none';
-            uploadSection.style.display = 'none'; // Hide valid upload section too
-
-            selectedFiles = [];
-            fileInput.value = '';
-            generateBtn.style.display = 'none';
-            audioPlayerContainer.style.display = 'none';
-            audioPlayer.pause();
-            audioPlayer.currentTime = 0;
-
-            document.getElementById('statLevel').textContent = '...';
-            document.getElementById('statSentiment').textContent = '...';
-
-            localStorage.removeItem('appState');
-        }
 
         function toggleChat() {
             chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
@@ -1559,27 +1676,25 @@
         // Theme Toggle Logic
         function toggleTheme() {
             const isLight = document.body.getAttribute('data-theme') === 'light';
+            const icon = document.getElementById('themeIcon');
             if (isLight) {
-                // Switch to Dark
                 document.body.removeAttribute('data-theme');
                 localStorage.setItem('theme', 'dark');
-                document.getElementById('themeToggle').innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
+                icon.className = 'fa-solid fa-moon';
             } else {
-                // Switch to Light
                 document.body.setAttribute('data-theme', 'light');
                 localStorage.setItem('theme', 'light');
-                document.getElementById('themeToggle').innerHTML = '<i class="fa-solid fa-moon"></i> Dark Mode';
+                icon.className = 'fa-solid fa-sun';
             }
         }
 
         // Init Theme
+        const _themeIcon = document.getElementById('themeIcon');
         if (localStorage.getItem('theme') === 'light') {
             document.body.setAttribute('data-theme', 'light');
-            // If currently light, button should offer switch to Dark
-            document.getElementById('themeToggle').innerHTML = '<i class="fa-solid fa-moon"></i> Dark Mode';
+            _themeIcon.className = 'fa-solid fa-sun';
         } else {
-            // If currently dark (default), button should offer switch to Light
-            document.getElementById('themeToggle').innerHTML = '<i class="fa-solid fa-sun"></i> Light Mode';
+            _themeIcon.className = 'fa-solid fa-moon';
         }
     </script>
 </body>
